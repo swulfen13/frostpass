@@ -3,6 +3,7 @@ import { Icon } from './Icons.jsx'
 import { AGE, NEEDS, HEATING, INSULATION } from './model.js'
 import { store } from './store.js'
 import { DoorPass } from './Pass.jsx'
+import { useT } from './i18n.js'
 
 const clone = o => JSON.parse(JSON.stringify(o))
 
@@ -15,6 +16,7 @@ function Field({ id, label, value, onChange, type = 'text', placeholder }) {
 }
 
 export default function ProfileView({ h, go }) {
+  const t = useT()
   const [d, setD] = useState(() => clone(h))
   const [saved, setSaved] = useState(false)
   const set = (fn) => { setD(prev => { const n = clone(prev); fn(n); return n }); setSaved(false) }
@@ -26,97 +28,97 @@ export default function ProfileView({ h, go }) {
       <form className="pf" onSubmit={save}>
         <div className="pf-main stack">
           <div>
-            <h1>Household profile</h1>
-            <p className="muted" style={{ marginTop: 8 }}>Fill this in once. Everything here ends up on your door pass and helps responders in the first minute.</p>
+            <h1>{t('pf.h1')}</h1>
+            <p className="muted" style={{ marginTop: 8 }}>{t('pf.lead')}</p>
           </div>
 
           <fieldset className="panel stack">
-            <legend><Icon name="house" size={18} />Home</legend>
+            <legend><Icon name="house" size={18} />{t('pf.home')}</legend>
             <div className="g2">
-              <Field id="pf-addr" label="Address" value={d.address} onChange={v => set(n => { n.address = v })} />
-              <Field id="pf-floor" label="Floor(s)" value={d.building?.floor} placeholder="e.g. 3rd floor" onChange={v => set(n => { n.building.floor = v })} />
-              <label className="f" htmlFor="pf-type">Building
+              <Field id="pf-addr" label={t('pf.address')} value={d.address} onChange={v => set(n => { n.address = v })} />
+              <Field id="pf-floor" label={t('pf.floor')} value={d.building?.floor} placeholder={t('pf.floorPh')} onChange={v => set(n => { n.building.floor = v })} />
+              <label className="f" htmlFor="pf-type">{t('pf.building')}
                 <select id="pf-type" value={d.building?.type} onChange={e => set(n => { n.building.type = e.target.value })}>
-                  <option value="house">House</option><option value="apartment">Apartment</option>
+                  <option value="house">{t('pf.house')}</option><option value="apartment">{t('pf.apartment')}</option>
                 </select></label>
-              <label className="f" htmlFor="pf-ins">Insulation
+              <label className="f" htmlFor="pf-ins">{t('pf.insulation')}
                 <select id="pf-ins" value={d.building?.insulation} onChange={e => set(n => { n.building.insulation = e.target.value })}>
-                  {Object.entries(INSULATION).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
+                  {Object.keys(INSULATION).map(k => <option key={k} value={k}>{t('ins.' + k)}</option>)}
                 </select></label>
-              <label className="f" htmlFor="pf-heat">Heating
+              <label className="f" htmlFor="pf-heat">{t('pf.heating')}
                 <select id="pf-heat" value={d.heating} onChange={e => set(n => { n.heating = e.target.value })}>
-                  {Object.entries(HEATING).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
+                  {Object.keys(HEATING).map(k => <option key={k} value={k}>{t('heat.' + k)}</option>)}
                 </select></label>
             </div>
           </fieldset>
 
           <fieldset className="panel stack">
-            <legend><Icon name="person" size={18} />People</legend>
+            <legend><Icon name="person" size={18} />{t('pf.people')}</legend>
             {d.people.map((p, i) => (
               <div className="person" key={i}>
                 <div className="g2">
-                  <Field id={`pf-pn-${i}`} label="Name" value={p.name} onChange={v => set(n => { n.people[i].name = v })} />
-                  <label className="f" htmlFor={`pf-pa-${i}`}>Age group
+                  <Field id={`pf-pn-${i}`} label={t('pf.name')} value={p.name} onChange={v => set(n => { n.people[i].name = v })} />
+                  <label className="f" htmlFor={`pf-pa-${i}`}>{t('pf.age')}
                     <select id={`pf-pa-${i}`} value={p.age} onChange={e => set(n => { n.people[i].age = e.target.value })}>
-                      {Object.entries(AGE).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
+                      {Object.keys(AGE).map(k => <option key={k} value={k}>{t('age.' + k)}</option>)}
                     </select></label>
                 </div>
-                <div className="chips" role="group" aria-label="Needs">
-                  {Object.entries(NEEDS).map(([k, v]) => (
+                <div className="chips" role="group" aria-label={t('pf.needs')}>
+                  {Object.keys(NEEDS).map(k => (
                     <button type="button" key={k} className="chip" aria-pressed={p.needs.includes(k)}
-                      onClick={() => set(n => { const a = n.people[i].needs; n.people[i].needs = a.includes(k) ? a.filter(x => x !== k) : [...a, k] })}>{v.label}</button>
+                      onClick={() => set(n => { const a = n.people[i].needs; n.people[i].needs = a.includes(k) ? a.filter(x => x !== k) : [...a, k] })}>{t('need.' + k)}</button>
                   ))}
                 </div>
-                {d.people.length > 1 && <button type="button" className="btn sm ghost rm" onClick={() => set(n => { n.people.splice(i, 1) })}><Icon name="x" size={16} />Remove</button>}
+                {d.people.length > 1 && <button type="button" className="btn sm ghost rm" onClick={() => set(n => { n.people.splice(i, 1) })}><Icon name="x" size={16} />{t('pf.remove')}</button>}
               </div>
             ))}
-            <button type="button" className="btn sm" onClick={() => set(n => { n.people.push({ name: '', age: 'adult', needs: [] }) })}><Icon name="plus" size={16} />Add person</button>
+            <button type="button" className="btn sm" onClick={() => set(n => { n.people.push({ name: '', age: 'adult', needs: [] }) })}><Icon name="plus" size={16} />{t('pf.addPerson')}</button>
           </fieldset>
 
           <fieldset className="panel stack">
-            <legend><Icon name="bolt" size={18} />Powered medical devices</legend>
+            <legend><Icon name="bolt" size={18} />{t('pf.devices')}</legend>
             {(d.devices || []).map((dv, i) => (
               <div className="g3" key={i}>
-                <Field id={`pf-dn-${i}`} label="Device" value={dv.name} onChange={v => set(n => { n.devices[i].name = v })} />
-                <Field id={`pf-db-${i}`} type="number" label="Battery (hours)" value={dv.batteryHours} onChange={v => set(n => { n.devices[i].batteryHours = Number(v) })} />
-                <button type="button" className="btn sm ghost" onClick={() => set(n => { n.devices.splice(i, 1) })} aria-label="Remove device"><Icon name="x" size={16} /></button>
+                <Field id={`pf-dn-${i}`} label={t('pf.device')} value={dv.name} onChange={v => set(n => { n.devices[i].name = v })} />
+                <Field id={`pf-db-${i}`} type="number" label={t('pf.battery')} value={dv.batteryHours} onChange={v => set(n => { n.devices[i].batteryHours = Number(v) })} />
+                <button type="button" className="btn sm ghost" onClick={() => set(n => { n.devices.splice(i, 1) })} aria-label={t('pf.remove')}><Icon name="x" size={16} /></button>
               </div>
             ))}
-            <button type="button" className="btn sm" onClick={() => set(n => { n.devices = [...(n.devices || []), { name: '', batteryHours: 4 }] })}><Icon name="plus" size={16} />Add device</button>
+            <button type="button" className="btn sm" onClick={() => set(n => { n.devices = [...(n.devices || []), { name: '', batteryHours: 4 }] })}><Icon name="plus" size={16} />{t('pf.addDevice')}</button>
           </fieldset>
 
           <fieldset className="panel stack">
-            <legend><Icon name="paw" size={18} />Pets</legend>
+            <legend><Icon name="paw" size={18} />{t('pf.pets')}</legend>
             {(d.pets || []).map((pt, i) => (
               <div className="g3" key={i}>
-                <Field id={`pf-tt-${i}`} label="Animal" value={pt.type} onChange={v => set(n => { n.pets[i].type = v })} />
-                <Field id={`pf-tw-${i}`} label="Usually where" value={pt.where} onChange={v => set(n => { n.pets[i].where = v })} />
-                <button type="button" className="btn sm ghost" onClick={() => set(n => { n.pets.splice(i, 1) })} aria-label="Remove pet"><Icon name="x" size={16} /></button>
+                <Field id={`pf-tt-${i}`} label={t('pf.animal')} value={pt.type} onChange={v => set(n => { n.pets[i].type = v })} />
+                <Field id={`pf-tw-${i}`} label={t('pf.where')} value={pt.where} onChange={v => set(n => { n.pets[i].where = v })} />
+                <button type="button" className="btn sm ghost" onClick={() => set(n => { n.pets.splice(i, 1) })} aria-label={t('pf.remove')}><Icon name="x" size={16} /></button>
               </div>
             ))}
-            <button type="button" className="btn sm" onClick={() => set(n => { n.pets = [...(n.pets || []), { type: '', count: 1, where: '' }] })}><Icon name="plus" size={16} />Add pet</button>
+            <button type="button" className="btn sm" onClick={() => set(n => { n.pets = [...(n.pets || []), { type: '', count: 1, where: '' }] })}><Icon name="plus" size={16} />{t('pf.addPet')}</button>
           </fieldset>
 
           <fieldset className="panel stack">
-            <legend><Icon name="flame" size={18} />Shut-offs, access and contact</legend>
+            <legend><Icon name="flame" size={18} />{t('pf.shutoffs')}</legend>
             <div className="g2">
-              <Field id="pf-gas" label="Gas valve" value={d.shutoffs?.gas} onChange={v => set(n => { n.shutoffs.gas = v })} />
-              <Field id="pf-water" label="Water valve" value={d.shutoffs?.water} onChange={v => set(n => { n.shutoffs.water = v })} />
-              <Field id="pf-power" label="Fuse box" value={d.shutoffs?.power} onChange={v => set(n => { n.shutoffs.power = v })} />
-              <Field id="pf-key" label="Spare key" value={d.keyLocation} onChange={v => set(n => { n.keyLocation = v })} />
-              <Field id="pf-cn" label="Emergency contact" value={d.contact?.name} onChange={v => set(n => { n.contact.name = v })} />
-              <Field id="pf-cp" type="tel" label="Contact phone" value={d.contact?.phone} onChange={v => set(n => { n.contact.phone = v })} />
+              <Field id="pf-gas" label={t('pf.gas')} value={d.shutoffs?.gas} onChange={v => set(n => { n.shutoffs.gas = v })} />
+              <Field id="pf-water" label={t('pf.water')} value={d.shutoffs?.water} onChange={v => set(n => { n.shutoffs.water = v })} />
+              <Field id="pf-power" label={t('pf.power')} value={d.shutoffs?.power} onChange={v => set(n => { n.shutoffs.power = v })} />
+              <Field id="pf-key" label={t('pf.key')} value={d.keyLocation} onChange={v => set(n => { n.keyLocation = v })} />
+              <Field id="pf-cn" label={t('pf.contact')} value={d.contact?.name} onChange={v => set(n => { n.contact.name = v })} />
+              <Field id="pf-cp" type="tel" label={t('pf.phone')} value={d.contact?.phone} onChange={v => set(n => { n.contact.phone = v })} />
             </div>
-            <label className="f" htmlFor="pf-notes">Anything else responders should know
+            <label className="f" htmlFor="pf-notes">{t('pf.notes')}
               <textarea id="pf-notes" value={d.notes} onChange={e => set(n => { n.notes = e.target.value })} /></label>
           </fieldset>
         </div>
 
         <aside className="pf-side">
           <DoorPass h={d} compact />
-          <button className="btn primary" type="submit"><Icon name="check" size={18} />{saved ? 'Saved' : 'Save profile'}</button>
-          {saved && <button className="btn" type="button" onClick={() => go('pass')}>Back to door pass</button>}
-          <p className="note">The pass updates while you type. Reprint it after big changes.</p>
+          <button className="btn primary" type="submit"><Icon name="check" size={18} />{saved ? t('pf.saved') : t('pf.save')}</button>
+          {saved && <button className="btn" type="button" onClick={() => go('pass')}>{t('bo.back')}</button>}
+          <p className="note">{t('pf.passNote')}</p>
         </aside>
       </form>
     </main>

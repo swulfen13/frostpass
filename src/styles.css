@@ -90,3 +90,11 @@ input[type=range] { width: 100%; accent-color: var(--signal); height: 32px }
 .lvtag { background: color-mix(in srgb, var(--lv) 16%, transparent); color: var(--lv) }
 .note { font-size: 13px; color: var(--muted) }
 .app { min-height: 100%; background: var(--bg); color: var(--ink) }
+.lang select { min-height: 40px; padding: 6px 30px 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); font-weight: 600; font-size: 15px; width: auto }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0) }
+@media (max-width: 600px) {
+  .bar { position: static; gap: 10px 12px }
+  .bar .lang { order: 1; margin-left: auto }
+  .bar .seg, .bar > .btn { order: 2 }
+  .bar .tabs { order: 3; margin-left: 0; width: 100% }
+}

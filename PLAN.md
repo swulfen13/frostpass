@@ -46,9 +46,10 @@ und das *Einsatzleitstellen-Board*. FrostPass ist die digitale Version von beide
 ## Technik
 
 - Vite + React, eine Web-App (läuft am Handy und am PC, später als PWA installierbar).
-- `src/store.js` = Datenschicht. Demo speichert im Browser (localStorage).
-  **Nächster Schritt:** gegen Supabase tauschen (Tabellen `households`, `units`), damit Haushalt
-  und Feuerwehr wirklich auf verschiedenen Geräten dieselben Daten sehen.
+- `src/store.js` = Datenschicht. Die Demo speichert bewusst nur im Browser (localStorage), kein Backend.
+  Später kann man es gegen eine Datenbank tauschen, damit Haushalt und Feuerwehr auf verschiedenen
+  Geräten dieselben Daten sehen.
+- `src/i18n.js` = alle Texte in Englisch, Deutsch, Spanisch, Französisch. Neue Sprache = Block kopieren.
 - `src/model.js` = Rechenlogik (Abkühlkurve, Risiko, Priorität). Gut testbar, gut erklärbar im Video.
 - QR enthält das komprimierte Profil im Link → funktioniert auch ohne Netz beim Scannen.
 
@@ -67,7 +68,7 @@ und das *Einsatzleitstellen-Board*. FrostPass ist die digitale Version von beide
 |---|---|
 | Fr 11.12. | Demo-Grundversion (diese) |
 | Sa 12. – So 13. | Selbst durchgehen, Texte/Details anpassen, eigene Ideen einbauen |
-| Mo 14. – Di 15. | Supabase anbinden (Login für Einheiten, echte Datenbank) |
+| Mo 14. – Di 15. | Weitere Funktionen aus der Vorschlagsliste |
 | Mi 16. | Auf Vercel veröffentlichen + .xyz-Domain (gibt's gratis vom Hackathon) |
 | Do 17. | Handy-Test, PWA, Bugs |
 | Fr 18. | Demo-Video aufnehmen (3–5 Min.) |
@@ -76,6 +77,11 @@ und das *Einsatzleitstellen-Board*. FrostPass ist die digitale Version von beide
 
 ## Mögliche Extras (nur wenn Zeit bleibt)
 
-- Wärmestuben / Kältebus als eigene Kartenebene
-- Deutsch/Englisch-Umschalter
 - Ausdruckbares Türschild als PDF
+
+## Einsatzroute (neu)
+
+Auf dem Einsatzboard gibt es neben der Liste den Reiter **Route**: ab Feuerwache 2 wird immer das Haus
+als Nächstes angefahren, bei dem *Dringlichkeit (Stunden bis Gefahr) + 1,5 × Fahrweg (km)* am kleinsten ist.
+So kommt das Dringendste zuerst, nahe Häuser werden aber zusammen angefahren. Die Route erscheint
+nummeriert auf der Karte.

@@ -7,6 +7,7 @@ import BlackoutView from './Blackout.jsx'
 import ProfileView from './Profile.jsx'
 import ResponderView from './Responder.jsx'
 import ScanCard from './ScanCard.jsx'
+import { useT, LANGS } from './i18n.js'
 
 const VIEWS = ['pass', 'blackout', 'profile', 'responder', 'scan']
 const readHash = () => { const v = location.hash.replace('#', ''); return VIEWS.includes(v) ? v : 'pass' }
@@ -18,6 +19,8 @@ const scanned = (() => {
 
 export default function App() {
   const st = useStore()
+  const t = useT()
+  useEffect(() => { document.documentElement.lang = t.lang }, [t.lang])
   const [view, setView] = useState(readHash)
   const [arm, setArm] = useState(false)
   useEffect(() => {
@@ -33,9 +36,9 @@ export default function App() {
     return (
       <div className="ops app">
         <main className="page" style={{ maxWidth: 640 }}>
-          <div className="row" style={{ marginBottom: 18 }}><Logo /><b style={{ fontFamily: 'var(--display)', fontSize: 18 }}>FrostPass · emergency information</b></div>
+          <div className="row" style={{ marginBottom: 18 }}><Logo /><b style={{ fontFamily: 'var(--display)', fontSize: 18 }}>{t('scan.title')}</b></div>
           <ScanCard h={scanned} />
-          <p className="note" style={{ marginTop: 20 }}>This info comes from the door pass itself, not from a server. Life in danger? Call 112 (EU) / 911 (US).</p>
+          <p className="note" style={{ marginTop: 20 }}>{t('scan.note')}</p>
         </main>
       </div>
     )
@@ -45,18 +48,22 @@ export default function App() {
     <div className={(ops ? 'ops ' : '') + 'app'}>
       <header className="bar">
         <a className="logo" href="#pass" onClick={e => { e.preventDefault(); go('pass') }}><Logo />FrostPass</a>
-        <div className="seg" role="group" aria-label="Mode">
-          <button aria-pressed={!ops} onClick={() => go('pass')}>Household</button>
-          <button aria-pressed={ops} onClick={() => go('responder')}>Responders</button>
+        <div className="seg" role="group" aria-label={t('mode.aria')}>
+          <button aria-pressed={!ops} onClick={() => go('pass')}>{t('mode.household')}</button>
+          <button aria-pressed={ops} onClick={() => go('responder')}>{t('mode.responders')}</button>
         </div>
         {!ops && (
           <nav className="tabs">
-            {[['pass', 'Door pass'], ['blackout', 'Blackout'], ['profile', 'Profile']].map(([k, l]) => (
-              <a key={k} href={'#' + k} aria-current={view === k ? 'page' : undefined} onClick={e => { e.preventDefault(); go(k) }}>{l}</a>
+            {['pass', 'blackout', 'profile'].map(k => (
+              <a key={k} href={'#' + k} aria-current={view === k ? 'page' : undefined} onClick={e => { e.preventDefault(); go(k) }}>{t('tab.' + k)}</a>
             ))}
           </nav>
         )}
-        {ops && <button className="btn sm ghost" style={{ marginLeft: 'auto' }} onClick={() => { if (arm) { store.reset(); setArm(false) } else { setArm(true); setTimeout(() => setArm(false), 3000) } }}>{arm ? 'Click again to reset' : 'Reset demo'}</button>}
+        {ops && <button className="btn sm ghost" style={{ marginLeft: 'auto' }} onClick={() => { if (arm) { store.reset(); setArm(false) } else { setArm(true); setTimeout(() => setArm(false), 3000) } }}>{arm ? t('reset.confirm') : t('reset')}</button>}
+        <label className="lang" htmlFor="lang-sel"><span className="sr">{t('lang')}</span>
+          <select id="lang-sel" value={t.lang} onChange={e => store.setLang(e.target.value)} aria-label={t('lang')}>
+            {Object.entries(LANGS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+          </select></label>
       </header>
 
       {view === 'pass' && <PassView h={my} go={go} onScan={() => go('scan')} />}
@@ -66,8 +73,8 @@ export default function App() {
       {view === 'scan' && (
         <main className="page" style={{ maxWidth: 680 }}>
           <div className="row between" style={{ marginBottom: 18 }}>
-            <p className="small muted"><Icon name="scan" size={16} style={{ verticalAlign: -3 }} /> This is what a responder sees after scanning your door pass.</p>
-            <button className="btn sm" onClick={() => go('pass')}>Back</button>
+            <p className="small muted"><Icon name="scan" size={16} style={{ verticalAlign: -3 }} /> {t('scan.preview')}</p>
+            <button className="btn sm" onClick={() => go('pass')}>{t('scan.back')}</button>
           </div>
           <div className="panel"><ScanCard h={my} clock={st.clock} outside={my.blackout?.outside ?? -8} /></div>
         </main>

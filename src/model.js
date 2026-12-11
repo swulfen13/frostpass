@@ -65,21 +65,26 @@ export function hasNeed(h, need) {
   return h.people.some(p => p.needs.includes(need))
 }
 
-// Alle Ereignisse eines Blackouts, sortiert nach Zeit (ab Beginn des Stromausfalls)
+// Alle Ereignisse eines Blackouts, sortiert nach Zeit (ab Beginn des Stromausfalls).
+// Texte sind Schlüssel für i18n.js, damit jede Sprache funktioniert.
 export function blackoutEvents(h, outside, startTemp) {
   const ev = []
   const vul = isVulnerable(h)
   const t18 = hoursUntil(h, SAFE_TEMP, outside, startTemp)
   const t12 = hoursUntil(h, DANGER_TEMP, outside, startTemp)
-  if (vul && isFinite(t18)) ev.push({ at: t18, kind: 'cold', severity: 'critical', text: `Below ${SAFE_TEMP} °C – too cold for vulnerable people` })
-  else if (isFinite(t18)) ev.push({ at: t18, kind: 'cold', severity: 'watch', text: `Below ${SAFE_TEMP} °C – get blankets, gather in one room` })
-  if (isFinite(t12)) ev.push({ at: t12, kind: 'cold', severity: 'critical', text: `Below ${DANGER_TEMP} °C – dangerous for everyone` })
+  const cold = t => ({ key: 'short.cold', vars: { t } })
+  if (vul && isFinite(t18)) ev.push({ at: t18, kind: 'cold', severity: 'critical', key: 'ev.cold18vul', vars: { t: SAFE_TEMP }, short: cold(SAFE_TEMP) })
+  else if (isFinite(t18)) ev.push({ at: t18, kind: 'cold', severity: 'watch', key: 'ev.cold18', vars: { t: SAFE_TEMP }, short: cold(SAFE_TEMP) })
+  if (isFinite(t12)) ev.push({ at: t12, kind: 'cold', severity: 'critical', key: 'ev.cold12', vars: { t: DANGER_TEMP }, short: cold(DANGER_TEMP) })
   for (const d of h.devices || []) {
-    ev.push({ at: Number(d.batteryHours) || 0, kind: 'device', severity: 'critical', text: `${d.name} battery empty` })
+    ev.push({ at: Number(d.batteryHours) || 0, kind: 'device', severity: 'critical', key: 'ev.device', vars: { name: d.name || '?' }, short: { key: 'short.device', vars: { name: d.name || '?' } } })
   }
-  if (hasNeed(h, 'fridgeMeds')) ev.push({ at: FRIDGE_HOURS, kind: 'fridge', severity: 'watch', text: 'Fridge no longer cold – medicine at risk' })
+  if (hasNeed(h, 'fridgeMeds')) ev.push({ at: FRIDGE_HOURS, kind: 'fridge', severity: 'watch', key: 'ev.fridge', short: { key: 'short.fridge' } })
   return ev.sort((a, b) => a.at - b.at)
 }
+
+export const evText = (t, e) => t(e.key, e.vars)
+export const evShort = (t, e) => t(e.short.key, e.short.vars)
 
 // Status zu einem Zeitpunkt (Stunden seit Stromausfall)
 // next = nächstes kritisches Ereignis, das noch kommt; overdue = schon eingetretene kritische Ereignisse
@@ -107,20 +112,20 @@ export function priority(h, hoursIn, outside) {
 }
 
 // Ein Satz zum Risiko, für Liste und Scan-Ansicht
-export function riskLine(s) {
+export function riskLine(s, t) {
   const parts = []
-  if (s.next && isFinite(s.hoursLeft)) parts.push(`${s.next.text} in ${fmtHours(s.hoursLeft)}`)
-  if (s.overdue.length) parts.push(`already ${s.overdue[s.overdue.length - 1].text.replace(/ –.*/, '').replace(/^B/, 'b')}`)
+  if (s.next && isFinite(s.hoursLeft)) parts.push(t('risk.in', { text: evText(t, s.next), time: fmtHours(s.hoursLeft, t) }))
+  if (s.overdue.length) parts.push(t('risk.already', { text: evShort(t, s.overdue[s.overdue.length - 1]) }))
   return parts.join(' · ')
 }
 
-export function fmtHours(x) {
-  if (!isFinite(x)) return 'stays safe'
-  if (x <= 0) return 'now'
-  if (x < 1) return `${Math.round(x * 60)} min`
+export function fmtHours(x, t) {
+  if (!isFinite(x)) return t('h.safe')
+  if (x <= 0) return t('h.now')
+  if (x < 1) return `${Math.round(x * 60)} ${t('h.min')}`
   const hh = Math.floor(x)
   const mm = Math.round((x - hh) * 60)
-  return mm ? `${hh} h ${mm} min` : `${hh} h`
+  return mm ? `${hh} ${t('h.h')} ${mm} ${t('h.min')}` : `${hh} ${t('h.h')}`
 }
 
 export function countPeople(h) {
@@ -128,17 +133,18 @@ export function countPeople(h) {
 }
 
 // Kurzer Satz für die Kopfzeile der Scan-Ansicht
-export function headline(h) {
-  const parts = [`${h.people.length} ${h.people.length === 1 ? 'person' : 'people'}`]
+export function headline(h, t) {
+  const n = h.people.length
+  const parts = [t(n === 1 ? 'head.person' : 'head.people', { n })]
   const bed = h.people.filter(p => p.needs.includes('bedbound')).length
   const mob = h.people.filter(p => p.needs.includes('mobility')).length
-  if (bed) parts.push(`${bed} bedbound`)
-  if (mob) parts.push(`${mob} can't walk far`)
+  if (bed) parts.push(t('head.bedbound', { n: bed }))
+  if (mob) parts.push(t('head.mobility', { n: mob }))
   const babies = h.people.filter(p => p.age === 'infant').length
-  if (babies) parts.push(`${babies} baby`)
-  if (hasNeed(h, 'oxygen')) parts.push('oxygen device')
+  if (babies) parts.push(t(babies === 1 ? 'head.baby' : 'head.babies', { n: babies }))
+  if (hasNeed(h, 'oxygen')) parts.push(t('head.oxygen'))
   const pets = (h.pets || []).reduce((a, p) => a + Number(p.count || 1), 0)
-  if (pets) parts.push(`${pets} ${pets === 1 ? 'pet' : 'pets'}`)
+  if (pets) parts.push(t(pets === 1 ? 'head.pet' : 'head.pets', { n: pets }))
   return parts.join(' · ')
 }
 

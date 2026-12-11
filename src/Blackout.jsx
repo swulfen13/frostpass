@@ -1,17 +1,19 @@
 import { useEffect, useRef, useState } from 'react'
 import { Icon } from './Icons.jsx'
-import { statusAt, indoorTemp, fmtHours, HEATING, SAFE_TEMP, DANGER_TEMP, isVulnerable } from './model.js'
+import { statusAt, indoorTemp, fmtHours, HEATING, SAFE_TEMP, DANGER_TEMP, isVulnerable, evText, evShort } from './model.js'
+import { useT } from './i18n.js'
 import { store } from './store.js'
 import { TOWN } from './seed.js'
 
 const SPAN = 24 // Stunden auf der Kurve
 
-function clockAt(hoursFromStart, hoursIn) {
+function clockAt(hoursFromStart, hoursIn, lang) {
   const d = new Date(Date.now() + (hoursFromStart - hoursIn) * 3600e3)
-  return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+  return d.toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' })
 }
 
 function Curve({ h, hoursIn, outside, startTemp, events }) {
+  const t = useT()
   const ref = useRef(null)
   useEffect(() => {
     const s = ref.current
@@ -45,24 +47,25 @@ function Curve({ h, hoursIn, outside, startTemp, events }) {
       s.innerHTML = `
         ${band(SAFE_TEMP, hi, 'var(--clear)')}${band(DANGER_TEMP, SAFE_TEMP, 'var(--watch)')}${band(lo, DANGER_TEMP, 'var(--critical)')}
         ${yt.map(v => `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${m.l - 8}" y="${y(v) + 4}" text-anchor="end" font-size="12" fill="var(--muted)">${v}°</text>`).join('')}
-        ${ticks.map(t => `<text x="${x(t)}" y="${H - m.b + 20}" text-anchor="middle" font-size="12" fill="var(--muted)">${t === 0 ? 'Power out' : '+' + t + ' h'}</text>`).join('')}
+        ${ticks.map(tk => `<text x="${x(tk)}" y="${H - m.b + 20}" text-anchor="middle" font-size="12" fill="var(--muted)">${tk === 0 ? t('chart.out') : '+' + tk + ' h'}</text>`).join('')}
         <defs><linearGradient id="g" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--heat)" stop-opacity=".45"/><stop offset="1" stop-color="var(--clear)" stop-opacity=".05"/></linearGradient></defs>
         <path d="${area}" fill="url(#g)"/>
         <path d="${line}" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/>
         ${evs}
         <line x1="${nx}" x2="${nx}" y1="${m.t}" y2="${H - m.b}" stroke="var(--signal)" stroke-width="2"/>
         <circle cx="${nx}" cy="${ny}" r="7" fill="var(--signal)" stroke="var(--bg)" stroke-width="3"/>
-        <text x="${labLeft ? nx - 12 : nx + 12}" y="${ny - 12}" text-anchor="${labLeft ? 'end' : 'start'}" font-size="15" font-weight="700" fill="var(--ink)">Now ${nowT.toFixed(1)} °C</text>`
+        <text x="${labLeft ? nx - 12 : nx + 12}" y="${ny - 12}" text-anchor="${labLeft ? 'end' : 'start'}" font-size="15" font-weight="700" fill="var(--ink)">${t('chart.now', { t: nowT.toFixed(1) })}</text>`
     }
     const ro = new ResizeObserver(draw)
     ro.observe(s)
     draw()
     return () => ro.disconnect()
-  }, [h, hoursIn, outside, startTemp, events])
-  return <div className="fig"><svg ref={ref} role="img" aria-label="Indoor temperature over the next 24 hours" /></div>
+  }, [h, hoursIn, outside, startTemp, events, t.lang])
+  return <div className="fig"><svg ref={ref} role="img" aria-label={t('chart.aria')} /></div>
 }
 
 export default function BlackoutView({ h, go }) {
+  const t = useT()
   const [hoursIn, setHoursIn] = useState(2)
   const [outside, setOutside] = useState(h.blackout?.outside ?? TOWN.outside)
   const [startTemp, setStartTemp] = useState(h.blackout?.startTemp ?? 21)
@@ -73,26 +76,26 @@ export default function BlackoutView({ h, go }) {
   const passed = s.overdue
 
   let title
-  if (next) title = `${next.text} in ${fmtHours(next.at - hoursIn)}`
-  else if (passed.length) title = `${passed[passed.length - 1].text} – act now`
-  else title = 'Your home stays safe for the next 24 hours'
+  if (next) title = t('risk.in', { text: evText(t, next), time: fmtHours(next.at - hoursIn, t) })
+  else if (passed.length) title = t('bo.actNow', { text: evText(t, passed[passed.length - 1]) })
+  else title = t('bo.allSafe')
 
   return (
     <main className={'page lv-' + s.level}>
       <style>{css}</style>
       <header className="bo-head">
         <div>
-          <span className="tag lvtag"><span className="dot" />{s.level === 'clear' ? 'Safe for now' : s.level === 'watch' ? 'Keep an eye on it' : 'Critical'}</span>
+          <span className="tag lvtag"><span className="dot" />{t('bo.' + s.level)}</span>
           <h1 style={{ marginTop: 12 }}>{title}</h1>
-          {next && passed.length > 0 && <p className="already"><Icon name="alert" size={18} />Already now: {passed.map(e => e.text.replace(/ –.*/, '').replace(/^B/, 'b')).join(', ')}</p>}
+          {next && passed.length > 0 && <p className="already"><Icon name="alert" size={18} />{t('bo.already', { list: passed.map(e => evShort(t, e)).join(', ') })}</p>}
           <p className="muted" style={{ marginTop: 8 }}>
-            {heat?.worksInBlackout ? `Your ${heat.label.toLowerCase()} keeps heating without power.` : `Your ${heat?.label.toLowerCase()} needs electricity, so it stopped when the power went out.`}
-            {isVulnerable(h) ? ' Someone in your home is vulnerable to cold, so we warn at 18 °C instead of 12 °C.' : ''}
+            {t(heat?.worksInBlackout ? 'bo.heatWorks' : 'bo.heatStops', { heating: t('heat.' + h.heating) })}
+            {isVulnerable(h) ? ' ' + t('bo.vul') : ''}
           </p>
         </div>
         <div className="bo-now">
           <div className="num big">{s.temp.toFixed(1)}°</div>
-          <div className="small muted">inside now · {outside} °C outside</div>
+          <div className="small muted">{t('bo.insideNow', { t: outside })}</div>
         </div>
       </header>
 
@@ -101,53 +104,49 @@ export default function BlackoutView({ h, go }) {
           <Curve h={h} hoursIn={hoursIn} outside={outside} startTemp={startTemp} events={s.events} />
         </div>
         <div className="panel stack ctl">
-          <label className="f" htmlFor="bo-in">Power has been out for <span className="num">{fmtHours(hoursIn) === 'now' ? '0 h' : fmtHours(hoursIn)}</span>
+          <label className="f" htmlFor="bo-in">{t('bo.outFor')} <span className="num">{hoursIn === 0 ? '0 ' + t('h.h') : fmtHours(hoursIn, t)}</span>
             <input id="bo-in" type="range" min="0" max="24" step="0.25" value={hoursIn} onChange={e => setHoursIn(+e.target.value)} /></label>
-          <label className="f" htmlFor="bo-out">Outside temperature <span className="num">{outside} °C</span>
+          <label className="f" htmlFor="bo-out">{t('bo.outside')} <span className="num">{outside} °C</span>
             <input id="bo-out" type="range" min="-25" max="8" step="1" value={outside} onChange={e => setOutside(+e.target.value)} /></label>
-          <label className="f" htmlFor="bo-st">Inside when the power went out <span className="num">{startTemp} °C</span>
+          <label className="f" htmlFor="bo-st">{t('bo.start')} <span className="num">{startTemp} °C</span>
             <input id="bo-st" type="range" min="15" max="25" step="0.5" value={startTemp} onChange={e => setStartTemp(+e.target.value)} /></label>
           <div className="check">
             {h.checkRequested ? (
               <>
-                <p><b>Check requested.</b> Responders see your home highlighted on their board.</p>
-                <button className="btn sm" onClick={() => store.patchHousehold(h.id, { checkRequested: false })}>Cancel request</button>
+                <p><b>{t('bo.requested')}</b> {t('bo.requestedText')}</p>
+                <button className="btn sm" onClick={() => store.patchHousehold(h.id, { checkRequested: false })}>{t('bo.cancel')}</button>
               </>
             ) : (
-              <button className="btn primary" onClick={() => store.patchHousehold(h.id, { checkRequested: true })}><Icon name="alert" size={18} />Ask responders for a check</button>
+              <button className="btn primary" onClick={() => store.patchHousehold(h.id, { checkRequested: true })}><Icon name="alert" size={18} />{t('bo.ask')}</button>
             )}
-            <p className="small muted">Life in danger? Call <b>112</b> (EU) or <b>911</b> (US) first.</p>
+            <p className="small muted">{t('bo.emergency')}</p>
           </div>
         </div>
       </section>
 
       <section className="bo-low">
         <div>
-          <h2>What happens when</h2>
+          <h2>{t('bo.when')}</h2>
           <ol className="tl">
             {s.events.map((e, i) => (
               <li key={i} className={(e.severity === 'critical' ? 'lv-critical' : 'lv-watch') + (e.at <= hoursIn ? ' done' : '')}>
                 <span className="n">{i + 1}</span>
-                <span className="num t">{e.at > SPAN ? '> 24 h' : clockAt(e.at, hoursIn)}</span>
-                <span>{e.text}<span className="small muted"> · {e.at <= hoursIn ? 'passed' : 'in ' + fmtHours(e.at - hoursIn)}</span></span>
+                <span className="num t">{e.at > SPAN ? t('bo.over24') : clockAt(e.at, hoursIn, t.lang)}</span>
+                <span>{evText(t, e)}<span className="small muted"> · {e.at <= hoursIn ? t('bo.passed') : t('bo.in', { time: fmtHours(e.at - hoursIn, t) })}</span></span>
               </li>
             ))}
-            {!s.events.length && <li><span className="muted">Nothing critical expected.</span></li>}
+            {!s.events.length && <li><span className="muted">{t('bo.nothing')}</span></li>}
           </ol>
         </div>
         <div>
-          <h2>Do this now</h2>
+          <h2>{t('bo.do')}</h2>
           <ul className="tips">
-            <li><b>Gather everyone in one small room</b>, close the doors and hang blankets over windows.</li>
-            <li><b>Never heat with a gas stove, grill or generator indoors.</b> Carbon monoxide kills without warning.</li>
-            <li><b>Keep the fridge closed.</b> It stays cold for about 4 hours, a full freezer about 48.</li>
-            <li><b>Layer up and wear a hat</b>, also in bed. Eat and drink something warm if you can.</li>
-            <li><b>Check on your neighbours</b>, especially if they live alone.</li>
+            {[1, 2, 3, 4, 5].map(i => <li key={i}><b>{t('tip' + i + 'b')}</b> {t('tip' + i)}</li>)}
           </ul>
-          <button className="btn ghost sm" style={{ marginTop: 12 }} onClick={() => go('pass')}>Back to door pass</button>
+          <button className="btn ghost sm" style={{ marginTop: 12 }} onClick={() => go('pass')}>{t('bo.back')}</button>
         </div>
       </section>
-      <p className="note" style={{ marginTop: 20 }}>Estimate based on a simple cooling model (Newton's law), your insulation and building type. Real homes vary – when in doubt, ask for help.</p>
+      <p className="note" style={{ marginTop: 20 }}>{t('bo.model')}</p>
     </main>
   )
 }

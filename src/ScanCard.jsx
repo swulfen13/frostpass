@@ -1,8 +1,10 @@
 import { Icon } from './Icons.jsx'
-import { AGE, NEEDS, headline, statusAt, riskLine } from './model.js'
+import { headline, statusAt, riskLine } from './model.js'
+import { useT } from './i18n.js'
 
 // Was Einsatzkräfte nach dem Scan sehen: das Wichtigste zuerst, groß und dicht.
 export default function ScanCard({ h, clock, outside, onClose, onVisited }) {
+  const t = useT()
   const s = h.id !== 'scanned' && clock != null ? statusAt(h, clock, outside, h.blackout?.startTemp ?? 21) : null
   const sh = h.shutoffs || {}
   return (
@@ -11,25 +13,25 @@ export default function ScanCard({ h, clock, outside, onClose, onVisited }) {
       <header className="scan-head">
         <div className="row between">
           <span className="num scan-code">{h.code}</span>
-          {onClose && <button className="btn sm ghost" onClick={onClose} aria-label="Close"><Icon name="x" size={18} /></button>}
+          {onClose && <button className="btn sm ghost" onClick={onClose} aria-label={t('sc.close')}><Icon name="x" size={18} /></button>}
         </div>
         <h2 className="scan-addr">{h.address}{h.building?.floor ? <span className="muted"> · {h.building.floor}</span> : null}</h2>
-        <p className="scan-line">{headline(h)}</p>
+        <p className="scan-line">{headline(h, t)}</p>
         {s && (
           <p className="scan-risk"><span className="dot" />
-            {riskLine(s) || 'No danger expected in the next 24 h'}{' · '}{s.temp.toFixed(0)} °C inside
+            {riskLine(s, t) || t('sc.noDanger')}{' · '}{t('sc.inside', { t: s.temp.toFixed(0) })}
           </p>
         )}
-        {h.checkRequested && <p className="scan-req"><Icon name="alert" size={16} />Household asked for a check</p>}
+        {h.checkRequested && <p className="scan-req"><Icon name="alert" size={16} />{t('sc.asked')}</p>}
       </header>
 
       <section>
-        <h3>People</h3>
+        <h3>{t('sc.people')}</h3>
         <ul className="scan-list">
           {h.people.map((p, i) => (
             <li key={i}>
-              <b>{p.name}</b> <span className="muted">{AGE[p.age]?.label}</span>
-              {p.needs.length > 0 && <div className="chips" style={{ marginTop: 4 }}>{p.needs.map(n => <span key={n} className="tag need">{NEEDS[n]?.label}</span>)}</div>}
+              <b>{p.name}</b> <span className="muted">{t('age.' + p.age)}</span>
+              {p.needs.length > 0 && <div className="chips" style={{ marginTop: 4 }}>{p.needs.map(n => <span key={n} className="tag need">{t('need.' + n)}</span>)}</div>}
             </li>
           ))}
         </ul>
@@ -37,40 +39,40 @@ export default function ScanCard({ h, clock, outside, onClose, onVisited }) {
 
       {(h.devices || []).length > 0 && (
         <section>
-          <h3>Powered devices</h3>
-          <ul className="scan-list">{h.devices.map((d, i) => <li key={i}><Icon name="bolt" size={16} /> {d.name} · battery <span className="num">{d.batteryHours} h</span></li>)}</ul>
+          <h3>{t('sc.devices')}</h3>
+          <ul className="scan-list">{h.devices.map((d, i) => <li key={i}><Icon name="bolt" size={16} /> {d.name} · {t('sc.battery')} <span className="num">{d.batteryHours} h</span></li>)}</ul>
         </section>
       )}
 
       <section>
-        <h3>Shut-offs</h3>
+        <h3>{t('sc.shutoffs')}</h3>
         <dl className="scan-dl">
-          <dt><Icon name="flame" size={16} />Gas</dt><dd>{sh.gas || '—'}</dd>
-          <dt><Icon name="drop" size={16} />Water</dt><dd>{sh.water || '—'}</dd>
-          <dt><Icon name="bolt" size={16} />Power</dt><dd>{sh.power || '—'}</dd>
+          <dt><Icon name="flame" size={16} />{t('sc.gas')}</dt><dd>{sh.gas || '—'}</dd>
+          <dt><Icon name="drop" size={16} />{t('sc.water')}</dt><dd>{sh.water || '—'}</dd>
+          <dt><Icon name="bolt" size={16} />{t('sc.power')}</dt><dd>{sh.power || '—'}</dd>
         </dl>
       </section>
 
       {(h.pets || []).length > 0 && (
         <section>
-          <h3>Pets</h3>
+          <h3>{t('sc.pets')}</h3>
           <ul className="scan-list">{h.pets.map((p, i) => <li key={i}><Icon name="paw" size={16} /> {p.count > 1 ? p.count + ' × ' : ''}{p.type}{p.where ? <span className="muted"> · {p.where}</span> : null}</li>)}</ul>
         </section>
       )}
 
       <section>
-        <h3>Access & contact</h3>
+        <h3>{t('sc.access')}</h3>
         <dl className="scan-dl">
-          <dt><Icon name="key" size={16} />Key</dt><dd>{h.keyLocation || '—'}</dd>
-          <dt><Icon name="phone" size={16} />Contact</dt><dd>{h.contact?.name || '—'}{h.contact?.phone ? <> · <span className="num">{h.contact.phone}</span></> : null}</dd>
+          <dt><Icon name="key" size={16} />{t('sc.key')}</dt><dd>{h.keyLocation || '—'}</dd>
+          <dt><Icon name="phone" size={16} />{t('sc.contact')}</dt><dd>{h.contact?.name || '—'}{h.contact?.phone ? <> · <span className="num">{h.contact.phone}</span></> : null}</dd>
         </dl>
       </section>
 
-      {h.notes && <section><h3>Notes</h3><p>{h.notes}</p></section>}
+      {h.notes && <section><h3>{t('sc.notes')}</h3><p>{h.notes}</p></section>}
 
       {onVisited && (
         <div className="row" style={{ paddingTop: 6 }}>
-          <button className="btn primary" onClick={onVisited}><Icon name="check" size={18} />{h.visited ? 'Visited – undo' : 'Mark as visited'}</button>
+          <button className="btn primary" onClick={onVisited}><Icon name="check" size={18} />{h.visited ? t('sc.undo') : t('sc.mark')}</button>
         </div>
       )}
     </article>

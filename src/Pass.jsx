@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import QRCode from 'qrcode'
 import { Icon, Logo } from './Icons.jsx'
-import { encodeProfile, headline, hasNeed, AGE, NEEDS, HEATING, statusAt } from './model.js'
+import { encodeProfile, headline, hasNeed, HEATING, statusAt } from './model.js'
+import { useT } from './i18n.js'
 import { TOWN } from './seed.js'
 
 export function passLink(h) {
@@ -11,6 +12,7 @@ export function passLink(h) {
 
 // Das Türschild: das eine Objekt, das man sich merkt
 export function DoorPass({ h, compact }) {
+  const t = useT()
   const [svg, setSvg] = useState('')
   useEffect(() => {
     QRCode.toString(passLink(h), { type: 'svg', margin: 0, errorCorrectionLevel: 'M', color: { dark: '#0f1c24', light: '#ffffff' } })
@@ -23,29 +25,30 @@ export function DoorPass({ h, compact }) {
         <Logo size={28} />
         <div>
           <b>FrostPass</b>
-          <span>Emergency info for responders</span>
+          <span>{t('pass.sub')}</span>
         </div>
       </div>
       <div className="pass-body">
         <div className="pass-qr" dangerouslySetInnerHTML={{ __html: svg }} />
-        <p className="pass-scan"><Icon name="scan" size={18} /> Scan with any phone camera</p>
+        <p className="pass-scan"><Icon name="scan" size={18} /> {t('pass.scan')}</p>
         <div className="pass-code num">{h.code}</div>
         <div className="pass-addr">{h.address}</div>
         <div className="pass-icons">
           <span><Icon name="person" size={18} />{h.people.length}</span>
           {pets > 0 && <span><Icon name="paw" size={18} />{pets}</span>}
           {hasNeed(h, 'oxygen') && <span className="o2">O₂</span>}
-          {(hasNeed(h, 'mobility') || hasNeed(h, 'bedbound')) && <span>Needs carrying help</span>}
+          {(hasNeed(h, 'mobility') || hasNeed(h, 'bedbound')) && <span>{t('pass.carry')}</span>}
         </div>
       </div>
-      <div className="pass-foot">In an emergency call <b>112</b> (EU) · <b>911</b> (US)</div>
+      <div className="pass-foot">{t('pass.call')} <b>112</b> (EU) · <b>911</b> (US)</div>
     </div>
   )
 }
 
 export default function PassView({ h, go, onScan }) {
+  const t = useT()
   const [copied, setCopied] = useState(false)
-  const s = statusAt(h, 0, TOWN.outside, h.blackout?.startTemp ?? 21)
+  const s = statusAt(h, 2, TOWN.outside, h.blackout?.startTemp ?? 21)
   const inFrame = (() => { try { return window.self !== window.top } catch { return true } })()
   const copy = async () => {
     try { await navigator.clipboard.writeText(passLink(h)); setCopied(true); setTimeout(() => setCopied(false), 1800) } catch { setCopied(false) }
@@ -56,56 +59,51 @@ export default function PassView({ h, go, onScan }) {
       <section className="pass-wrap">
         <DoorPass h={h} />
         <div className="row" style={{ justifyContent: 'center' }}>
-          <button className="btn sm" onClick={onScan}><Icon name="scan" size={18} />See what responders see</button>
-          <button className="btn sm" onClick={copy}>{copied ? 'Link copied' : 'Copy pass link'}</button>
-          {!inFrame && <button className="btn sm" onClick={() => window.print()}>Print door sticker</button>}
+          <button className="btn sm" onClick={onScan}><Icon name="scan" size={18} />{t('home.seeScan')}</button>
+          <button className="btn sm" onClick={copy}>{copied ? t('home.copied') : t('home.copy')}</button>
+          {!inFrame && <button className="btn sm" onClick={() => window.print()}>{t('home.print')}</button>}
         </div>
       </section>
 
       <div className="pass-title">
-          <h1>Your door pass is ready</h1>
-          <p className="muted" style={{ marginTop: 10, maxWidth: 560 }}>
-            Stick it inside your front door or on the fridge. If firefighters or paramedics come in,
-            one scan tells them who lives here, who needs help and where the gas valve is.
-          </p>
+          <h1>{t('home.h1')}</h1>
+          <p className="muted" style={{ marginTop: 10, maxWidth: 560 }}>{t('home.lead')}</p>
       </div>
       <section className="stack pass-rest">
 
         <div className={'panel winter lv-' + s.level}>
           <div className="row between">
-            <h3><Icon name="snow" size={18} /> Winter storm warning in {TOWN.name}</h3>
-            <span className="tag lvtag">Power out since 2 h</span>
+            <h3><Icon name="snow" size={18} /> {t('home.storm', { town: TOWN.name })}</h3>
+            <span className="tag lvtag">{t('home.powerOut')}</span>
           </div>
           <p style={{ margin: '8px 0 14px' }}>
-            Your heating is a <b>{HEATING[h.heating]?.label.toLowerCase()}</b>
-            {HEATING[h.heating]?.worksInBlackout ? ' – it keeps working without power.' : ' – it stops when the power goes out.'}
-            {' '}Check how long your home stays safe.
+            {t(HEATING[h.heating]?.worksInBlackout ? 'home.heatWorks' : 'home.heatStops', { heating: t('heat.' + h.heating) })} {t('home.check')}
           </p>
-          <button className="btn primary" onClick={() => go('blackout')}><Icon name="bolt" size={18} />Open blackout mode</button>
+          <button className="btn primary" onClick={() => go('blackout')}><Icon name="bolt" size={18} />{t('home.openBlackout')}</button>
         </div>
 
         <div className="panel">
           <div className="row between" style={{ marginBottom: 12 }}>
-            <h3>Who lives here</h3>
-            <button className="btn sm ghost" onClick={() => go('profile')}>Edit profile</button>
+            <h3>{t('home.who')}</h3>
+            <button className="btn sm ghost" onClick={() => go('profile')}>{t('home.edit')}</button>
           </div>
           <ul className="people">
             {h.people.map((p, i) => (
               <li key={i}>
                 <span className="avatar">{(p.name || '?').trim()[0]}</span>
                 <div>
-                  <b>{p.name || 'Unnamed'}</b>
-                  <div className="small muted">{AGE[p.age]?.label}</div>
+                  <b>{p.name || t('home.unnamed')}</b>
+                  <div className="small muted">{t('age.' + p.age)}</div>
                 </div>
                 <div className="chips" style={{ marginLeft: 'auto', justifyContent: 'flex-end' }}>
-                  {p.needs.map(n => <span key={n} className="tag">{NEEDS[n]?.short}</span>)}
+                  {p.needs.map(n => <span key={n} className="tag">{t('needS.' + n)}</span>)}
                 </div>
               </li>
             ))}
           </ul>
-          <p className="small muted" style={{ marginTop: 12 }}>{headline(h)}</p>
+          <p className="small muted" style={{ marginTop: 12 }}>{headline(h, t)}</p>
         </div>
-        <p className="note">Demo household with made-up data. Your real profile stays on your device until you share it.</p>
+        <p className="note">{t('home.demo')}</p>
       </section>
     </main>
   )

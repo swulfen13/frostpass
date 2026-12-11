@@ -5,6 +5,10 @@ import { useEffect, useState } from 'react'
 import { SEED, MY_HOUSEHOLD } from './seed.js'
 
 const KEY = 'frostpass.v1'
+const LANG_OK = ['en', 'de', 'es', 'fr']
+function detectLang() {
+  try { const l = (navigator.language || 'en').slice(0, 2); return LANG_OK.includes(l) ? l : 'en' } catch { return 'en' }
+}
 
 function fresh() {
   return {
@@ -13,6 +17,7 @@ function fresh() {
     units: [{ id: 'u-1', name: 'Engine 2', org: 'Pinecrest Fire Dept.', code: 'PFD-2' }],
     unitId: null, // angemeldete Einheit
     clock: 2, // Stunden seit Stromausfall (Einsatzboard)
+    lang: detectLang(),
   }
 }
 
@@ -49,6 +54,7 @@ export const store = {
     emit()
   },
   setClock(clock) { state = { ...state, clock }; emit() },
+  setLang(lang) { state = { ...state, lang }; emit() },
   registerUnit(u) {
     const unit = { ...u, id: 'u-' + Date.now() }
     state = { ...state, units: [...state.units, unit], unitId: unit.id }
@@ -60,5 +66,5 @@ export const store = {
     return !!u
   },
   logout() { state = { ...state, unitId: null }; emit() },
-  reset() { state = fresh(); emit() },
+  reset() { state = { ...fresh(), lang: state.lang, unitId: state.unitId }; emit() },
 }
