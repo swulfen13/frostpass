@@ -36,6 +36,7 @@ export default function ProfileView({ h, go }) {
             <legend><Icon name="house" size={18} />{t('pf.home')}</legend>
             <div className="g2">
               <Field id="pf-addr" label={t('pf.address')} value={d.address} onChange={v => set(n => { n.address = v })} />
+              <Field id="pf-city" label={t('pf.city')} value={d.city} placeholder={t('bo.cityPh')} onChange={v => set(n => { n.city = v })} />
               <Field id="pf-floor" label={t('pf.floor')} value={d.building?.floor} placeholder={t('pf.floorPh')} onChange={v => set(n => { n.building.floor = v })} />
               <label className="f" htmlFor="pf-type">{t('pf.building')}
                 <select id="pf-type" value={d.building?.type} onChange={e => set(n => { n.building.type = e.target.value })}>
@@ -97,6 +98,16 @@ export default function ProfileView({ h, go }) {
               </div>
             ))}
             <button type="button" className="btn sm" onClick={() => set(n => { n.pets = [...(n.pets || []), { type: '', count: 1, where: '' }] })}><Icon name="plus" size={16} />{t('pf.addPet')}</button>
+          </fieldset>
+
+          <fieldset className="panel stack">
+            <legend><Icon name="house" size={18} />{t('pf.buddy')}</legend>
+            <p className="small muted">{t('pf.buddyLead')}</p>
+            <div className="g2">
+              <Field id="pf-bn" label={t('pf.buddyName')} value={d.buddy?.name} onChange={v => set(n => { n.buddy = { ...(n.buddy || {}), name: v } })} />
+              <Field id="pf-bp" type="tel" label={t('pf.buddyPhone')} value={d.buddy?.phone} onChange={v => set(n => { n.buddy = { ...(n.buddy || {}), phone: v } })} />
+              <Field id="pf-ba" label={t('pf.buddyAddr')} value={d.buddy?.address} onChange={v => set(n => { n.buddy = { ...(n.buddy || {}), address: v } })} />
+            </div>
           </fieldset>
 
           <fieldset className="panel stack">

@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import QRCode from 'qrcode'
 import { Icon, Logo } from './Icons.jsx'
-import { encodeProfile, headline, hasNeed, HEATING, statusAt } from './model.js'
-import { useT } from './i18n.js'
+import { encodeProfile, headline, hasNeed, HEATING, statusAt, PREP_ITEMS } from './model.js'
+import { useT, translate } from './i18n.js'
+import { store } from './store.js'
 import { TOWN } from './seed.js'
 
 export function passLink(h) {
@@ -61,7 +62,7 @@ export default function PassView({ h, go, onScan }) {
         <div className="row" style={{ justifyContent: 'center' }}>
           <button className="btn sm" onClick={onScan}><Icon name="scan" size={18} />{t('home.seeScan')}</button>
           <button className="btn sm" onClick={copy}>{copied ? t('home.copied') : t('home.copy')}</button>
-          {!inFrame && <button className="btn sm" onClick={() => window.print()}>{t('home.print')}</button>}
+          {!inFrame && <button className="btn sm" onClick={() => window.print()}>{t('home.pdf')}</button>}
         </div>
       </section>
 
@@ -103,9 +104,78 @@ export default function PassView({ h, go, onScan }) {
           </ul>
           <p className="small muted" style={{ marginTop: 12 }}>{headline(h, t)}</p>
         </div>
-        <p className="note">{t('home.demo')}</p>
+        <Prep h={h} />
+        <p className="note">{t('home.demo')} {t('pwa.note')}</p>
       </section>
+      <Sticker h={h} />
     </main>
+  )
+}
+
+// Vorsorge-Checkliste mit Fortschrittsring
+function Prep({ h }) {
+  const t = useT()
+  const prep = h.prep || {}
+  const done = PREP_ITEMS.filter(k => prep[k]).length
+  const total = PREP_ITEMS.length
+  const r = 26, c = 2 * Math.PI * r
+  return (
+    <div className="panel prep">
+      <div className="prep-head">
+        <svg width="68" height="68" viewBox="0 0 68 68" aria-hidden="true">
+          <circle cx="34" cy="34" r={r} fill="none" stroke="var(--line)" strokeWidth="8" />
+          <circle cx="34" cy="34" r={r} fill="none" stroke={done === total ? 'var(--clear)' : 'var(--signal)'} strokeWidth="8" strokeLinecap="round"
+            strokeDasharray={`${(done / total) * c} ${c}`} transform="rotate(-90 34 34)" className="ring" />
+          <text x="34" y="40" textAnchor="middle" fontSize="17" fontWeight="800" fill="var(--ink)" fontFamily="var(--display)">{done}/{total}</text>
+        </svg>
+        <div>
+          <h3>{t('prep.h')}</h3>
+          <p className="small muted">{done === total ? t('prep.done') : t('prep.count', { done, total })}</p>
+        </div>
+      </div>
+      <ul className="prep-list">
+        {PREP_ITEMS.map(k => (
+          <li key={k}>
+            <label htmlFor={'prep-' + k}>
+              <input id={'prep-' + k} type="checkbox" checked={!!prep[k]} onChange={e => store.patchHousehold(h.id, { prep: { ...prep, [k]: e.target.checked } })} />
+              <span>{t('prep.' + k)}</span>
+            </label>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+// Druckansicht: Türschild + Infos, zweisprachig (Haushaltssprache + Englisch für Einsatzkräfte)
+function Sticker({ h }) {
+  const t = useT()
+  const both = (key, vars) => { const a = t(key, vars), b = translate('en', key, vars); return a === b ? a : `${a} / ${b}` }
+  const sh = h.shutoffs || {}
+  return (
+    <div className="print-only sticker" aria-hidden="true">
+      <DoorPass h={h} compact />
+      <div className="st-info">
+        <h2>{both('st.for')}</h2>
+        <h3>{both('st.people')}</h3>
+        <ul>{h.people.map((p, i) => <li key={i}><b>{p.name}</b> – {both('age.' + p.age)}{p.needs.length ? ': ' + p.needs.map(n => both('need.' + n)).join(', ') : ''}</li>)}</ul>
+        {(h.devices || []).map((d, i) => <p key={i}>{d.name} · {both('sc.battery')} {d.batteryHours} h</p>)}
+        <h3>{both('st.shutoffs')}</h3>
+        <ul>
+          {sh.gas && <li><b>{both('sc.gas')}:</b> {sh.gas}</li>}
+          {sh.water && <li><b>{both('sc.water')}:</b> {sh.water}</li>}
+          {sh.power && <li><b>{both('sc.power')}:</b> {sh.power}</li>}
+        </ul>
+        {(h.pets || []).length > 0 && <><h3>{both('sc.pets')}</h3><ul>{h.pets.map((p, i) => <li key={i}>{p.type}{p.where ? ' – ' + p.where : ''}</li>)}</ul></>}
+        <h3>{both('st.access')}</h3>
+        <ul>
+          {h.keyLocation && <li><b>{both('sc.key')}:</b> {h.keyLocation}</li>}
+          {h.contact?.name && <li><b>{both('sc.contact')}:</b> {h.contact.name} {h.contact.phone}</li>}
+          {h.buddy?.name && <li><b>{both('sc.buddy')}:</b> {h.buddy.name} {h.buddy.phone} {h.buddy.address}</li>}
+        </ul>
+        {h.notes && <p>{h.notes}</p>}
+      </div>
+    </div>
   )
 }
 
@@ -131,8 +201,24 @@ const css = `
 .pass-foot{border-top:2px dashed #d7dee3;padding:12px 18px;font-size:14px;text-align:center}
 .people{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .people li{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.avatar{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--bg);font-family:var(--display);font-weight:800;flex:none}
 .winter{background:color-mix(in srgb,var(--lv) 9%,var(--surface));border-color:color-mix(in srgb,var(--lv) 35%,var(--line))}
 .winter h3{display:flex;gap:8px;align-items:center}
-@media print{.bar,.row,.stack{display:none!important}.pass{transform:none;box-shadow:none}.page{display:block}}
+.prep-head{display:flex;gap:14px;align-items:center;margin-bottom:12px}
+.ring{transition:stroke-dasharray .5s ease}
+.prep-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:2px 16px}
+.prep-list label{display:flex;gap:10px;align-items:center;min-height:40px;cursor:pointer}
+.prep-list input{width:20px;height:20px;accent-color:var(--signal);flex:none}
+.print-only{display:none}
+@media print{
+  @page{margin:12mm}
+  body{background:#fff!important;color:#000!important}
+  .app>*:not(main),.pass-grid>*:not(.sticker){display:none!important}
+  .pass-grid{display:block!important;padding:0!important}
+  .sticker{display:grid!important;grid-template-columns:300px 1fr;gap:24px;align-items:start;color:#000}
+  .sticker .pass{box-shadow:none;transform:none}
+  .st-info h2{font-size:20px;margin-bottom:6px}
+  .st-info h3{font-size:14px;margin:12px 0 4px}
+  .st-info ul{margin:0;padding-left:18px;font-size:13px}
+  .st-info p{font-size:13px}
+}
 `

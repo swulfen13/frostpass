@@ -23,6 +23,7 @@ export default function ScanCard({ h, clock, outside, onClose, onVisited }) {
           </p>
         )}
         {h.checkRequested && <p className="scan-req"><Icon name="alert" size={16} />{t('sc.asked')}</p>}
+        {h.safe && <p className="scan-ok"><Icon name="check" size={16} />{t('sc.safe')}</p>}
       </header>
 
       <section>
@@ -68,6 +69,13 @@ export default function ScanCard({ h, clock, outside, onClose, onVisited }) {
         </dl>
       </section>
 
+      {h.buddy?.name && (
+        <section>
+          <h3>{t('sc.buddy')}</h3>
+          <p><b>{h.buddy.name}</b>{h.buddy.address ? ' · ' + h.buddy.address : ''}{h.buddy.phone ? <> · <span className="num">{h.buddy.phone}</span></> : null}</p>
+        </section>
+      )}
+
       {h.notes && <section><h3>{t('sc.notes')}</h3><p>{h.notes}</p></section>}
 
       {onVisited && (
@@ -89,6 +97,7 @@ const css = `
 .scan-addr .muted{font-weight:600}
 .scan-line{font-family:var(--display);font-size:19px;font-weight:700}
 .scan-risk{display:flex;gap:8px;align-items:center;font-weight:700;color:var(--lv)}
+.scan-ok{display:flex;gap:8px;align-items:center;font-weight:700;color:var(--clear)}
 .scan-req{display:flex;gap:8px;align-items:center;font-weight:700;color:var(--watch)}
 .scan-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .scan-list li{display:block}

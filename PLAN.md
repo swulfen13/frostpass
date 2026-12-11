@@ -75,7 +75,10 @@ und das *Einsatzleitstellen-Board*. FrostPass ist die digitale Version von beide
 | Sa 19. | Beschreibung schreiben, GitHub-README, Puffer |
 | So 20. | Abgabe **vor 23:00 Uhr** |
 
-## Funktionsvorschläge (noch nicht gebaut)
+## Funktionsvorschläge
+
+Gebaut am 11.12.: 1, 3, 4, 5, 6, 7. Offen: 2 (Vorlesen).
+
 
 1. **„Mir geht's gut“-Knopf** – Gegenstück zum Check: Haushalt meldet sich sicher, rutscht auf dem Board nach unten. Spart Einsatzkräften Wege.
 2. **Vorlesen für Einsatzkräfte** – Scan-Ansicht liest das Wichtigste laut vor (Browser-Sprachausgabe, kostenlos). Hände bleiben frei.

@@ -24,7 +24,7 @@ export const TOWN = {
 }
 
 const H = (o) => ({
-  pets: [], devices: [], shutoffs: {}, contact: {}, notes: '', checkRequested: false, visited: false,
+  pets: [], devices: [], shutoffs: {}, contact: {}, notes: '', checkRequested: false, visited: false, safe: false, buddy: {}, prep: {}, city: '',
   heating: 'gas', building: { type: 'house', insulation: 'average', floor: '' },
   blackout: { startTemp: 21 }, ...o,
 })
@@ -44,6 +44,9 @@ export const MY_HOUSEHOLD = H({
   contact: { name: 'Lena Weber (daughter)', phone: '555-0142' },
   notes: 'Georg is on the ground floor, back bedroom. Hard of hearing on the left side – speak loudly.',
   heating: 'gas', building: { type: 'house', insulation: 'poor', floor: 'Ground + 1st' },
+  buddy: { name: 'Mrs. Kaya', phone: '555-0168', address: '16 Birch Lane' },
+  prep: { water: true, light: true, blankets: true, meds: true, power: false, food: false, radio: false, co: false },
+  city: '',
 })
 
 export const SEED = [
@@ -60,7 +63,7 @@ export const SEED = [
   H({ id: 'h-4', code: 'FP-2MX4', address: '8 Cedar Way', x: 760, y: 214,
     people: [{ name: 'Jonas Berger', age: 'adult', needs: ['fridgeMeds'] }],
     heating: 'heatpump', building: { type: 'house', insulation: 'good' }, notes: 'Insulin in the fridge door.' }),
-  H({ id: 'h-5', code: 'FP-8LQ6', address: '41 Main Street', x: 700, y: 307,
+  H({ id: 'h-5', code: 'FP-8LQ6', safe: true, address: '41 Main Street', x: 700, y: 307,
     people: [{ name: 'Familie Demir', age: 'adult', needs: [] }, { name: 'Kids (2)', age: 'child', needs: [] }],
     pets: [{ type: 'Cat', count: 2, where: 'Anywhere' }], heating: 'wood', building: { type: 'house', insulation: 'average' } }),
   H({ id: 'h-6', code: 'FP-5RW3', address: '7 Orchard Rd', x: 846, y: 520,

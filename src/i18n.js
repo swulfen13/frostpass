@@ -70,6 +70,20 @@ const en = {
   'r.list': 'List', 'r.route': 'Route', 'r.routeH': 'Suggested visit order', 'r.routeLead': 'From {station}: most urgent first, nearby stops grouped together.',
   'r.routeTotal': '{n} stops · about {km} km', 'r.routeNone': 'Nobody left to visit.', 'r.showRoute': 'Show route on map',
   'place.station': 'Fire Station 2', 'place.warm': 'Warming centre · Pinecrest School', 'place.clinic': 'St. Clare Clinic',
+  'bo.ok': "We're OK", 'bo.okDone': "You reported that you're OK.", 'bo.okText': 'Responders move your home further down their list.', 'bo.okUndo': 'Undo',
+  'bo.live': 'Live weather', 'bo.cityPh': 'City, e.g. Munich', 'bo.load': 'Load', 'bo.loading': 'Loading…', 'bo.liveSet': 'Live: {t} °C in {city}',
+  'bo.liveErr': "Couldn't load the weather here. Use the slider instead.", 'bo.notFound': 'City not found.',
+  'bo.buddy': 'Your neighbour buddy', 'bo.buddyText': 'Ask {name} to check on you, or check on them.',
+  'r.okTag': 'Reported OK',
+  'pf.buddy': 'Neighbour buddy', 'pf.buddyLead': 'Someone close by who checks on you first when the power goes out – and you on them.',
+  'pf.buddyName': 'Name', 'pf.buddyPhone': 'Phone', 'pf.buddyAddr': 'Address', 'pf.city': 'Town / city (for live weather)',
+  'sc.buddy': 'Neighbour buddy', 'sc.safe': 'Household reported that they are OK',
+  'prep.h': 'Ready for winter?', 'prep.count': '{done} of {total} ready', 'prep.done': 'Well prepared',
+  'prep.water': 'Drinking water for several days', 'prep.food': 'Food that needs no cooking', 'prep.light': 'Torch and spare batteries',
+  'prep.power': 'Charged power bank', 'prep.radio': 'Battery or crank radio', 'prep.blankets': 'Warm blankets or sleeping bags',
+  'prep.meds': 'Spare medicine for a week', 'prep.co': 'Carbon monoxide alarm',
+  'home.pdf': 'Print or save as PDF', 'pwa.note': 'Works offline after the first visit. Add it to your home screen.',
+  'st.for': 'For responders', 'st.people': 'Who lives here', 'st.shutoffs': 'Shut-offs', 'st.access': 'Key & contact',
 }
 
 const de = {
@@ -138,6 +152,20 @@ const de = {
   'r.list': 'Liste', 'r.route': 'Route', 'r.routeH': 'Vorgeschlagene Reihenfolge', 'r.routeLead': 'Ab {station}: Dringendstes zuerst, nahe Häuser zusammengefasst.',
   'r.routeTotal': '{n} Stopps · etwa {km} km', 'r.routeNone': 'Niemand mehr zu besuchen.', 'r.showRoute': 'Route auf der Karte',
   'place.station': 'Feuerwache 2', 'place.warm': 'Wärmestube · Pinecrest-Schule', 'place.clinic': 'St.-Clare-Klinik',
+  'bo.ok': 'Uns geht es gut', 'bo.okDone': 'Du hast gemeldet, dass es euch gut geht.', 'bo.okText': 'Die Einsatzkräfte schieben euch auf ihrer Liste nach unten.', 'bo.okUndo': 'Rückgängig',
+  'bo.live': 'Live-Wetter', 'bo.cityPh': 'Ort, z. B. München', 'bo.load': 'Laden', 'bo.loading': 'Lädt…', 'bo.liveSet': 'Live: {t} °C in {city}',
+  'bo.liveErr': 'Wetter konnte hier nicht geladen werden. Nimm den Regler.', 'bo.notFound': 'Ort nicht gefunden.',
+  'bo.buddy': 'Dein Nachbarschafts-Pate', 'bo.buddyText': 'Bitte {name}, nach euch zu sehen – oder sieh nach ihnen.',
+  'r.okTag': 'Meldet: OK',
+  'pf.buddy': 'Nachbarschafts-Pate', 'pf.buddyLead': 'Jemand in der Nähe, der bei Stromausfall zuerst nach euch sieht – und ihr nach ihm.',
+  'pf.buddyName': 'Name', 'pf.buddyPhone': 'Telefon', 'pf.buddyAddr': 'Adresse', 'pf.city': 'Ort (für Live-Wetter)',
+  'sc.buddy': 'Nachbarschafts-Pate', 'sc.safe': 'Haushalt meldet: alles in Ordnung',
+  'prep.h': 'Bereit für den Winter?', 'prep.count': '{done} von {total} erledigt', 'prep.done': 'Gut vorbereitet',
+  'prep.water': 'Trinkwasser für mehrere Tage', 'prep.food': 'Essen, das man nicht kochen muss', 'prep.light': 'Taschenlampe und Ersatzbatterien',
+  'prep.power': 'Geladene Powerbank', 'prep.radio': 'Batterie- oder Kurbelradio', 'prep.blankets': 'Warme Decken oder Schlafsäcke',
+  'prep.meds': 'Medikamente für eine Woche Vorrat', 'prep.co': 'Kohlenmonoxid-Melder',
+  'home.pdf': 'Drucken oder als PDF speichern', 'pwa.note': 'Funktioniert nach dem ersten Besuch auch offline. Zum Startbildschirm hinzufügen.',
+  'st.for': 'Für Einsatzkräfte', 'st.people': 'Wer hier wohnt', 'st.shutoffs': 'Absperrungen', 'st.access': 'Schlüssel & Kontakt',
 }
 
 const es = {
@@ -206,6 +234,20 @@ const es = {
   'r.list': 'Lista', 'r.route': 'Ruta', 'r.routeH': 'Orden de visita sugerido', 'r.routeLead': 'Desde {station}: lo más urgente primero, paradas cercanas juntas.',
   'r.routeTotal': '{n} paradas · unos {km} km', 'r.routeNone': 'No queda nadie por visitar.', 'r.showRoute': 'Ruta en el mapa',
   'place.station': 'Parque de bomberos 2', 'place.warm': 'Centro de calor · Escuela Pinecrest', 'place.clinic': 'Clínica St. Clare',
+  'bo.ok': 'Estamos bien', 'bo.okDone': 'Has avisado de que estáis bien.', 'bo.okText': 'Los servicios bajan tu casa en su lista.', 'bo.okUndo': 'Deshacer',
+  'bo.live': 'Tiempo en directo', 'bo.cityPh': 'Ciudad, p. ej. Madrid', 'bo.load': 'Cargar', 'bo.loading': 'Cargando…', 'bo.liveSet': 'En directo: {t} °C en {city}',
+  'bo.liveErr': 'No se pudo cargar el tiempo aquí. Usa el control deslizante.', 'bo.notFound': 'Ciudad no encontrada.',
+  'bo.buddy': 'Tu vecino de apoyo', 'bo.buddyText': 'Pide a {name} que pase a veros, o pasa tú a verle.',
+  'r.okTag': 'Avisa: bien',
+  'pf.buddy': 'Vecino de apoyo', 'pf.buddyLead': 'Alguien cercano que pasa a veros primero si se va la luz, y vosotros a él.',
+  'pf.buddyName': 'Nombre', 'pf.buddyPhone': 'Teléfono', 'pf.buddyAddr': 'Dirección', 'pf.city': 'Ciudad (para el tiempo en directo)',
+  'sc.buddy': 'Vecino de apoyo', 'sc.safe': 'El hogar avisa de que está bien',
+  'prep.h': '¿Listo para el invierno?', 'prep.count': '{done} de {total} listos', 'prep.done': 'Bien preparado',
+  'prep.water': 'Agua potable para varios días', 'prep.food': 'Comida que no hay que cocinar', 'prep.light': 'Linterna y pilas de repuesto',
+  'prep.power': 'Batería externa cargada', 'prep.radio': 'Radio de pilas o de manivela', 'prep.blankets': 'Mantas o sacos de dormir',
+  'prep.meds': 'Medicinas para una semana', 'prep.co': 'Detector de monóxido de carbono',
+  'home.pdf': 'Imprimir o guardar como PDF', 'pwa.note': 'Funciona sin conexión tras la primera visita. Añádela a tu pantalla de inicio.',
+  'st.for': 'Para los servicios', 'st.people': 'Quién vive aquí', 'st.shutoffs': 'Llaves de paso', 'st.access': 'Llave y contacto',
 }
 
 const fr = {
@@ -274,6 +316,20 @@ const fr = {
   'r.list': 'Liste', 'r.route': 'Itinéraire', 'r.routeH': 'Ordre de visite proposé', 'r.routeLead': 'Depuis {station} : le plus urgent d’abord, arrêts proches regroupés.',
   'r.routeTotal': '{n} arrêts · environ {km} km', 'r.routeNone': 'Plus personne à visiter.', 'r.showRoute': 'Itinéraire sur la carte',
   'place.station': 'Caserne 2', 'place.warm': 'Centre chauffé · École de Pinecrest', 'place.clinic': 'Clinique St. Clare',
+  'bo.ok': 'Tout va bien', 'bo.okDone': 'Vous avez signalé que tout va bien.', 'bo.okText': 'Les secours font descendre votre logement dans leur liste.', 'bo.okUndo': 'Annuler',
+  'bo.live': 'Météo en direct', 'bo.cityPh': 'Ville, ex. Lyon', 'bo.load': 'Charger', 'bo.loading': 'Chargement…', 'bo.liveSet': 'En direct : {t} °C à {city}',
+  'bo.liveErr': 'Impossible de charger la météo ici. Utilisez le curseur.', 'bo.notFound': 'Ville introuvable.',
+  'bo.buddy': 'Votre voisin référent', 'bo.buddyText': 'Demandez à {name} de passer vous voir, ou allez le voir.',
+  'r.okTag': 'Signale : OK',
+  'pf.buddy': 'Voisin référent', 'pf.buddyLead': 'Quelqu’un tout près qui passe vous voir en premier en cas de coupure, et vous lui.',
+  'pf.buddyName': 'Nom', 'pf.buddyPhone': 'Téléphone', 'pf.buddyAddr': 'Adresse', 'pf.city': 'Ville (pour la météo en direct)',
+  'sc.buddy': 'Voisin référent', 'sc.safe': 'Le foyer signale que tout va bien',
+  'prep.h': 'Prêt pour l’hiver ?', 'prep.count': '{done} sur {total} prêts', 'prep.done': 'Bien préparé',
+  'prep.water': 'Eau potable pour plusieurs jours', 'prep.food': 'Nourriture sans cuisson', 'prep.light': 'Lampe de poche et piles',
+  'prep.power': 'Batterie externe chargée', 'prep.radio': 'Radio à piles ou à manivelle', 'prep.blankets': 'Couvertures ou sacs de couchage',
+  'prep.meds': 'Médicaments pour une semaine', 'prep.co': 'Détecteur de monoxyde de carbone',
+  'home.pdf': 'Imprimer ou enregistrer en PDF', 'pwa.note': 'Fonctionne hors ligne après la première visite. Ajoutez-la à l’écran d’accueil.',
+  'st.for': 'Pour les secours', 'st.people': 'Qui vit ici', 'st.shutoffs': 'Coupures', 'st.access': 'Clé et contact',
 }
 
 export const DICT = { en, de, es, fr }

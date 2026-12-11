@@ -64,12 +64,52 @@ function Curve({ h, hoursIn, outside, startTemp, events }) {
   return <div className="fig"><svg ref={ref} role="img" aria-label={t('chart.aria')} /></div>
 }
 
+// Live-Wetter über Open-Meteo (kostenlos, kein Schlüssel nötig)
+function Weather({ city, setCity, onTemp }) {
+  const t = useT()
+  const [state, setState] = useState({ busy: false, msg: '' })
+  const load = async e => {
+    e.preventDefault()
+    if (!city.trim()) return
+    setState({ busy: true, msg: '' })
+    const ctl = new AbortController()
+    const timer = setTimeout(() => ctl.abort(), 8000)
+    const get = url => fetch(url, { signal: ctl.signal }).then(r => r.json())
+    try {
+      const g = await get(`https://geocoding-api.open-meteo.com/v1/search?count=1&language=${t.lang}&name=${encodeURIComponent(city.trim())}`)
+      const place = g.results?.[0]
+      if (!place) { setState({ busy: false, msg: t('bo.notFound') }); return }
+      const w = await get(`https://api.open-meteo.com/v1/forecast?latitude=${place.latitude}&longitude=${place.longitude}&current=temperature_2m`)
+      const temp = w.current?.temperature_2m
+      if (typeof temp !== 'number') throw new Error('no temp')
+      onTemp(temp)
+      setState({ busy: false, msg: t('bo.liveSet', { t: temp.toFixed(1), city: place.name }) })
+    } catch {
+      setState({ busy: false, msg: t('bo.liveErr') })
+    } finally {
+      clearTimeout(timer)
+    }
+  }
+  return (
+    <form className="weather" onSubmit={load}>
+      <label className="f" htmlFor="bo-city">{t('bo.live')}
+        <span className="wrow">
+          <input id="bo-city" type="text" value={city} placeholder={t('bo.cityPh')} onChange={e => setCity(e.target.value)} />
+          <button className="btn sm" type="submit" disabled={state.busy}>{state.busy ? t('bo.loading') : t('bo.load')}</button>
+        </span>
+      </label>
+      {state.msg && <p className="small muted" aria-live="polite">{state.msg}</p>}
+    </form>
+  )
+}
+
 export default function BlackoutView({ h, go }) {
   const t = useT()
   const [hoursIn, setHoursIn] = useState(2)
   const [outside, setOutside] = useState(h.blackout?.outside ?? TOWN.outside)
   const [startTemp, setStartTemp] = useState(h.blackout?.startTemp ?? 21)
-  useEffect(() => { store.patchHousehold(h.id, { blackout: { ...h.blackout, outside, startTemp } }) }, [outside, startTemp]) // eslint-disable-line
+  const [city, setCity] = useState(h.city || '')
+  useEffect(() => { store.patchHousehold(h.id, { blackout: { ...h.blackout, outside, startTemp }, city }) }, [outside, startTemp, city]) // eslint-disable-line
   const s = statusAt(h, hoursIn, outside, startTemp)
   const heat = HEATING[h.heating]
   const next = s.next && s.next.at <= SPAN ? s.next : null
@@ -106,18 +146,27 @@ export default function BlackoutView({ h, go }) {
         <div className="panel stack ctl">
           <label className="f" htmlFor="bo-in">{t('bo.outFor')} <span className="num">{hoursIn === 0 ? '0 ' + t('h.h') : fmtHours(hoursIn, t)}</span>
             <input id="bo-in" type="range" min="0" max="24" step="0.25" value={hoursIn} onChange={e => setHoursIn(+e.target.value)} /></label>
+          <Weather city={city} setCity={setCity} onTemp={v => setOutside(Math.round(v))} />
           <label className="f" htmlFor="bo-out">{t('bo.outside')} <span className="num">{outside} °C</span>
-            <input id="bo-out" type="range" min="-25" max="8" step="1" value={outside} onChange={e => setOutside(+e.target.value)} /></label>
+            <input id="bo-out" type="range" min="-30" max="20" step="1" value={outside} onChange={e => setOutside(+e.target.value)} /></label>
           <label className="f" htmlFor="bo-st">{t('bo.start')} <span className="num">{startTemp} °C</span>
             <input id="bo-st" type="range" min="15" max="25" step="0.5" value={startTemp} onChange={e => setStartTemp(+e.target.value)} /></label>
           <div className="check">
-            {h.checkRequested ? (
+            {h.safe ? (
+              <>
+                <p><b>{t('bo.okDone')}</b> {t('bo.okText')}</p>
+                <button className="btn sm" onClick={() => store.patchHousehold(h.id, { safe: false })}>{t('bo.okUndo')}</button>
+              </>
+            ) : h.checkRequested ? (
               <>
                 <p><b>{t('bo.requested')}</b> {t('bo.requestedText')}</p>
                 <button className="btn sm" onClick={() => store.patchHousehold(h.id, { checkRequested: false })}>{t('bo.cancel')}</button>
               </>
             ) : (
-              <button className="btn primary" onClick={() => store.patchHousehold(h.id, { checkRequested: true })}><Icon name="alert" size={18} />{t('bo.ask')}</button>
+              <div className="two">
+                <button className="btn primary" onClick={() => store.patchHousehold(h.id, { checkRequested: true, safe: false })}><Icon name="alert" size={18} />{t('bo.ask')}</button>
+                <button className="btn" onClick={() => store.patchHousehold(h.id, { safe: true, checkRequested: false })}><Icon name="check" size={18} />{t('bo.ok')}</button>
+              </div>
             )}
             <p className="small muted">{t('bo.emergency')}</p>
           </div>
@@ -137,6 +186,15 @@ export default function BlackoutView({ h, go }) {
             ))}
             {!s.events.length && <li><span className="muted">{t('bo.nothing')}</span></li>}
           </ol>
+          {h.buddy?.name && (
+            <div className="panel buddy">
+              <span className="avatar">{h.buddy.name.trim()[0]}</span>
+              <div>
+                <b>{t('bo.buddy')}: {h.buddy.name}</b>
+                <p className="small muted">{t('bo.buddyText', { name: h.buddy.name })}{h.buddy.phone ? <> · <span className="num">{h.buddy.phone}</span></> : null}{h.buddy.address ? ' · ' + h.buddy.address : ''}</p>
+              </div>
+            </div>
+          )}
         </div>
         <div>
           <h2>{t('bo.do')}</h2>
@@ -158,7 +216,8 @@ const css = `
 .already{display:flex;gap:8px;align-items:center;margin-top:10px;font-weight:700;color:var(--critical)}
 .big{font-size:clamp(44px,7vw,72px);font-weight:800;line-height:1;color:var(--lv)}
 .bo-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px}
-.chart-panel{padding:10px 6px 4px}
+.chart-panel{padding:10px 6px 4px;display:flex;flex-direction:column}
+.chart-panel .fig{flex:1}
 .fig{position:relative;min-height:360px}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%}
 .fig text{paint-order:stroke;stroke:var(--surface);stroke-width:4px}
@@ -166,6 +225,12 @@ const css = `
 .ctl label{display:grid;grid-template-columns:1fr auto;align-items:center}
 .ctl label input{grid-column:1/-1}
 .check{display:grid;gap:10px;border-top:1px solid var(--line);padding-top:14px}
+.two{display:grid;gap:8px}
+.weather{display:grid;gap:6px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.ctl .weather label{grid-template-columns:minmax(0,1fr)}
+.wrow{display:flex;gap:8px}
+.wrow input{flex:1}
+.buddy{display:flex;gap:12px;align-items:center;margin-top:18px}
 .bo-low{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);margin-top:30px}
 .bo-low h2{margin-bottom:14px}
 .tl{list-style:none;margin:0;padding:0;display:grid;gap:12px}

@@ -98,3 +98,4 @@ input[type=range] { width: 100%; accent-color: var(--signal); height: 32px }
   .bar .seg, .bar > .btn { order: 2 }
   .bar .tabs { order: 3; margin-left: 0; width: 100% }
 }
+.avatar { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--ink); color: var(--bg); font-family: var(--display); font-weight: 800; flex: none }

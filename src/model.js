@@ -98,6 +98,7 @@ export function statusAt(h, hoursIn, outside, startTemp) {
   if (overdue.length || hoursLeft <= 2) level = 'critical'
   else if (hoursLeft <= 8) level = 'watch'
   if (h.checkRequested && level === 'clear') level = 'watch'
+  if (h.safe && level === 'watch') level = 'clear' // Haushalt meldet: alles gut
   return { level, hoursLeft, next, overdue, events, temp: indoorTemp(h, hoursIn, outside, startTemp) }
 }
 
@@ -108,6 +109,7 @@ export function priority(h, hoursIn, outside) {
   let p = isFinite(s.hoursLeft) ? Math.min(s.hoursLeft, 48) : 60
   p -= 6 * s.overdue.length // schon eingetretene Gefahren zuerst
   if (h.checkRequested) p -= 1
+  if (h.safe) p += 6 // meldet sich selbst als ok → weiter nach hinten
   return p
 }
 
@@ -154,7 +156,7 @@ export function encodeProfile(h) {
     c: h.code, a: h.address, f: h.building?.floor,
     p: h.people.map(p => [p.name, p.age, p.needs]),
     pe: (h.pets || []).map(p => [p.type, p.count, p.where]),
-    s: h.shutoffs, k: h.keyLocation, ct: h.contact, n: h.notes,
+    s: h.shutoffs, k: h.keyLocation, ct: h.contact, n: h.notes, b: h.buddy,
   }
   const json = JSON.stringify(slim)
   return btoa(unescape(encodeURIComponent(json))).replace(/=+$/, '')
@@ -168,9 +170,11 @@ export function decodeProfile(str) {
       id: 'scanned', code: s.c, address: s.a, building: { floor: s.f },
       people: (s.p || []).map(([name, age, needs]) => ({ name, age, needs: needs || [] })),
       pets: (s.pe || []).map(([type, count, where]) => ({ type, count, where })),
-      shutoffs: s.s || {}, keyLocation: s.k, contact: s.ct || {}, notes: s.n, devices: [],
+      shutoffs: s.s || {}, keyLocation: s.k, contact: s.ct || {}, notes: s.n, buddy: s.b, devices: [],
     }
   } catch {
     return null
   }
 }
+
+export const PREP_ITEMS = ['water', 'food', 'light', 'power', 'radio', 'blankets', 'meds', 'co']

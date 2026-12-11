@@ -12,7 +12,7 @@ const KM_PER_UNIT = 0.003 // 1000 Karteneinheiten ≈ 3 km
 // Einsatzroute: immer zum Haus, das (Dringlichkeit + Fahrweg) am kleinsten hat.
 // So kommt das Dringendste zuerst, aber nahe Häuser werden zusammen angefahren.
 export function planRoute(list) {
-  const todo = list.filter(x => !x.h.visited && (x.s.level !== 'clear' || x.h.checkRequested))
+  const todo = list.filter(x => !x.h.visited && !(x.h.safe && x.s.level !== 'critical') && (x.s.level !== 'clear' || x.h.checkRequested))
   const route = []
   let pos = STATION, km = 0
   while (todo.length) {
@@ -120,7 +120,7 @@ function Row({ h, s, n, t, onOpen }) {
           <span className="small muted">{headline(h, t)}</span>
           {!h.visited && riskLine(s, t) && <span className="small tr-risk">{riskLine(s, t)}</span>}
         </span>
-        {h.visited ? <span className="tag">{t('r.visitedTag')}</span> : h.checkRequested ? <span className="tag lv-watch lvtag">{t('r.checkTag')}</span> : null}
+        {h.visited ? <span className="tag">{t('r.visitedTag')}</span> : h.checkRequested ? <span className="tag lv-watch lvtag">{t('r.checkTag')}</span> : h.safe ? <span className="tag lv-clear lvtag">{t('r.okTag')}</span> : null}
       </button>
     </li>
   )

@@ -4,7 +4,7 @@
 import { useEffect, useState } from 'react'
 import { SEED, MY_HOUSEHOLD } from './seed.js'
 
-const KEY = 'frostpass.v1'
+const KEY = 'frostpass.v2'
 const LANG_OK = ['en', 'de', 'es', 'fr']
 function detectLang() {
   try { const l = (navigator.language || 'en').slice(0, 2); return LANG_OK.includes(l) ? l : 'en' } catch { return 'en' }
