@@ -39,3 +39,5 @@ Demo responder code: `PFD-2`. All demo data (the town of Pinecrest and its house
 
 - [ ] Backend: real accounts and shared data between households and units
 - [ ] Protect the QR data (short ID + PIN or encryption) so only responders can read it
+
+Live demo: https://frostpass.vercel.app
