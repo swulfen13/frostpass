@@ -16,7 +16,7 @@ export function DoorPass({ h, compact }) {
   const t = useT()
   const [svg, setSvg] = useState('')
   useEffect(() => {
-    QRCode.toString(passLink(h), { type: 'svg', margin: 0, errorCorrectionLevel: 'M', color: { dark: '#0f1c24', light: '#ffffff' } })
+    QRCode.toString(passLink(h), { type: 'svg', margin: 0, errorCorrectionLevel: 'L', color: { dark: '#0f1c24', light: '#ffffff' } })
       .then(setSvg).catch(() => setSvg(''))
   }, [h])
   const pets = (h.pets || []).reduce((a, p) => a + Number(p.count || 1), 0)

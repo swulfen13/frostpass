@@ -158,6 +158,11 @@ export function encodeProfile(h) {
     pe: (h.pets || []).map(p => [p.type, p.count, p.where]),
     s: h.shutoffs, k: h.keyLocation, ct: h.contact, n: h.notes, b: h.buddy,
   }
+  // leere Felder weglassen → kürzerer Link → QR-Code leichter scanbar
+  for (const k of Object.keys(slim)) {
+    const v = slim[k]
+    if (v == null || v === '' || (Array.isArray(v) && !v.length) || (typeof v === 'object' && !Array.isArray(v) && !Object.values(v).some(Boolean))) delete slim[k]
+  }
   const json = JSON.stringify(slim)
   return btoa(unescape(encodeURIComponent(json))).replace(/=+$/, '')
 }

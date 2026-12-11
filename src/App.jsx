@@ -9,6 +9,23 @@ import ResponderView from './Responder.jsx'
 import ScanCard from './ScanCard.jsx'
 import { useT, LANGS } from './i18n.js'
 
+function Guide({ view, go, t }) {
+  const steps = [['pass', 's1'], ['blackout', 's2'], ['responder', 's3']]
+  const cur = view === 'scan' || view === 'profile' ? 'pass' : view
+  return (
+    <nav className="guide" aria-label={t('guide.title')}>
+      <b className="guide-t">{t('guide.title')}</b>
+      <ol>
+        {steps.map(([v, k], i) => (
+          <li key={v}><a href={'#' + v} aria-current={cur === v ? 'step' : undefined} onClick={e => { e.preventDefault(); go(v) }}>
+            <span className="gn">{i + 1}</span><span><b>{t('guide.' + k)}</b><span className="gs">{t('guide.' + k + 't')}</span></span></a></li>
+        ))}
+      </ol>
+      <button className="btn sm ghost" onClick={() => store.hideGuide()}>{t('guide.hide')}</button>
+    </nav>
+  )
+}
+
 const VIEWS = ['pass', 'blackout', 'profile', 'responder', 'scan']
 const readHash = () => { const v = location.hash.replace('#', ''); return VIEWS.includes(v) ? v : 'pass' }
 
@@ -65,6 +82,7 @@ export default function App() {
             {Object.entries(LANGS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
           </select></label>
       </header>
+      {!st.guideHidden && <Guide view={view} go={go} t={t} />}
 
       {view === 'pass' && <PassView h={my} go={go} onScan={() => go('scan')} />}
       {view === 'blackout' && <BlackoutView key={my.id} h={my} go={go} />}

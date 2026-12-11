@@ -18,6 +18,7 @@ function fresh() {
     unitId: null, // angemeldete Einheit
     clock: 2, // Stunden seit Stromausfall (Einsatzboard)
     lang: detectLang(),
+    guideHidden: false,
   }
 }
 
@@ -55,6 +56,7 @@ export const store = {
   },
   setClock(clock) { state = { ...state, clock }; emit() },
   setLang(lang) { state = { ...state, lang }; emit() },
+  hideGuide() { state = { ...state, guideHidden: true }; emit() },
   registerUnit(u) {
     const unit = { ...u, id: 'u-' + Date.now() }
     state = { ...state, units: [...state.units, unit], unitId: unit.id }

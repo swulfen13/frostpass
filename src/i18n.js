@@ -84,6 +84,8 @@ const en = {
   'prep.meds': 'Spare medicine for a week', 'prep.co': 'Carbon monoxide alarm',
   'home.pdf': 'Print or save as PDF', 'pwa.note': 'Works offline after the first visit. Add it to your home screen.',
   'st.for': 'For responders', 'st.people': 'Who lives here', 'st.shutoffs': 'Shut-offs', 'st.access': 'Key & contact',
+  'guide.title': 'Try the demo in 3 steps', 'guide.s1': 'Door pass', 'guide.s1t': 'What goes on the sticker', 'guide.s2': 'Blackout', 'guide.s2t': 'How fast the home gets cold',
+  'guide.s3': 'Responders', 'guide.s3t': 'Dispatch board, code PFD-2', 'guide.hide': 'Hide',
 }
 
 const de = {
@@ -166,6 +168,8 @@ const de = {
   'prep.meds': 'Medikamente für eine Woche Vorrat', 'prep.co': 'Kohlenmonoxid-Melder',
   'home.pdf': 'Drucken oder als PDF speichern', 'pwa.note': 'Funktioniert nach dem ersten Besuch auch offline. Zum Startbildschirm hinzufügen.',
   'st.for': 'Für Einsatzkräfte', 'st.people': 'Wer hier wohnt', 'st.shutoffs': 'Absperrungen', 'st.access': 'Schlüssel & Kontakt',
+  'guide.title': 'Die Demo in 3 Schritten', 'guide.s1': 'Türschild', 'guide.s1t': 'Was auf dem Aufkleber steht', 'guide.s2': 'Stromausfall', 'guide.s2t': 'Wie schnell es kalt wird',
+  'guide.s3': 'Einsatzkräfte', 'guide.s3t': 'Einsatzboard, Code PFD-2', 'guide.hide': 'Ausblenden',
 }
 
 const es = {
@@ -248,6 +252,8 @@ const es = {
   'prep.meds': 'Medicinas para una semana', 'prep.co': 'Detector de monóxido de carbono',
   'home.pdf': 'Imprimir o guardar como PDF', 'pwa.note': 'Funciona sin conexión tras la primera visita. Añádela a tu pantalla de inicio.',
   'st.for': 'Para los servicios', 'st.people': 'Quién vive aquí', 'st.shutoffs': 'Llaves de paso', 'st.access': 'Llave y contacto',
+  'guide.title': 'Prueba la demo en 3 pasos', 'guide.s1': 'Placa de puerta', 'guide.s1t': 'Qué lleva la pegatina', 'guide.s2': 'Apagón', 'guide.s2t': 'Qué tan rápido se enfría la casa',
+  'guide.s3': 'Emergencias', 'guide.s3t': 'Panel de control, código PFD-2', 'guide.hide': 'Ocultar',
 }
 
 const fr = {
@@ -330,6 +336,8 @@ const fr = {
   'prep.meds': 'Médicaments pour une semaine', 'prep.co': 'Détecteur de monoxyde de carbone',
   'home.pdf': 'Imprimer ou enregistrer en PDF', 'pwa.note': 'Fonctionne hors ligne après la première visite. Ajoutez-la à l’écran d’accueil.',
   'st.for': 'Pour les secours', 'st.people': 'Qui vit ici', 'st.shutoffs': 'Coupures', 'st.access': 'Clé et contact',
+  'guide.title': 'La démo en 3 étapes', 'guide.s1': 'Fiche de porte', 'guide.s1t': 'Ce qui figure sur l’autocollant', 'guide.s2': 'Coupure', 'guide.s2t': 'À quelle vitesse le logement refroidit',
+  'guide.s3': 'Secours', 'guide.s3t': 'Tableau de bord, code PFD-2', 'guide.hide': 'Masquer',
 }
 
 export const DICT = { en, de, es, fr }
