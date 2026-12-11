@@ -51,7 +51,7 @@ und das *Einsatzleitstellen-Board*. FrostPass ist die digitale Version von beide
   Geräten dieselben Daten sehen.
 - `src/i18n.js` = alle Texte in Englisch, Deutsch, Spanisch, Französisch. Neue Sprache = Block kopieren.
 - `src/model.js` = Rechenlogik (Abkühlkurve, Risiko, Priorität). Gut testbar, gut erklärbar im Video.
-- QR enthält das komprimierte Profil im Link → funktioniert auch ohne Netz beim Scannen.
+- QR enthält das Profil direkt im Link → zum Lesen ist kein Server und keine Datenbank nötig.
 
 ## Rechenmodell (Blackout)
 
@@ -75,9 +75,15 @@ und das *Einsatzleitstellen-Board*. FrostPass ist die digitale Version von beide
 | Sa 19. | Beschreibung schreiben, GitHub-README, Puffer |
 | So 20. | Abgabe **vor 23:00 Uhr** |
 
-## Mögliche Extras (nur wenn Zeit bleibt)
+## Funktionsvorschläge (noch nicht gebaut)
 
-- Ausdruckbares Türschild als PDF
+1. **„Mir geht's gut“-Knopf** – Gegenstück zum Check: Haushalt meldet sich sicher, rutscht auf dem Board nach unten. Spart Einsatzkräften Wege.
+2. **Vorlesen für Einsatzkräfte** – Scan-Ansicht liest das Wichtigste laut vor (Browser-Sprachausgabe, kostenlos). Hände bleiben frei.
+3. **Echte Außentemperatur** – Wetter für die Adresse live laden (z. B. Open-Meteo, kostenlos, ohne Schlüssel) statt Regler.
+4. **Nachbarschafts-Paten** – Haushalt trägt einen Nachbarn ein, der bei Stromausfall zuerst nachsieht.
+5. **Vorsorge-Checkliste** – Taschenlampe, Wasser, Powerbank, Decken … mit Fortschrittsring auf der Startseite.
+6. **Türschild als PDF** – druckfertig, in der Sprache des Haushalts plus Englisch für Einsatzkräfte.
+7. **Offline-App (PWA)** – Blackout-Modus funktioniert auch ohne Internet.
 
 ## Einsatzroute (neu)
 
