@@ -1,0 +1,92 @@
+/* VOICE   everyday civic safety tool: calm and plain for families, dense and fast for responders
+   IDEA    the German "Notfalldose" door sticker + a dispatch board at night – one profile, three moments
+   PICTURE household: the door pass with its QR, drawn large; blackout: the cooling curve; responders: the town map
+   COLOUR  snow white + ink, rescue red-orange as the one accent; status blue / amber / red shared by both sides
+   TYPE    Archivo (signage, numbers) + Inter (text)
+   LAYOUT  laptop: picture left, working column right; phone: title, picture, controls stacked */
+
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#ffffff, #0f1417);
+  --surface: light-dark(#f4f6f7, #161d21);
+  --raise: light-dark(#ffffff, #1b2429);
+  --ink: light-dark(#0f1c24, #e9eef1);
+  --muted: light-dark(#51606a, #9aa8b1);
+  --line: light-dark(#dde3e7, #2a353c);
+  --signal: light-dark(#e5482d, #ff6a4d);
+  --signal-ink: #ffffff;
+  --clear: light-dark(#1d64c8, #5aa2ff);
+  --watch: light-dark(#b87300, #ffb21f);
+  --critical: light-dark(#d01f2c, #ff4f58);
+  --heat: light-dark(#f0a43a, #f0a43a);
+  --radius: 14px;
+  --display: 'Archivo', 'Arial Narrow', system-ui, sans-serif;
+  --text: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+:root[data-theme=light] { color-scheme: light }
+:root[data-theme=dark] { color-scheme: dark }
+.ops {
+  color-scheme: dark;
+  --bg: #0d1215; --surface: #141b1f; --raise: #1a2227; --ink: #e9eef1; --muted: #93a2ab; --line: #26323a;
+  --signal: #ff6a4d; --clear: #5aa2ff; --watch: #ffb21f; --critical: #ff4f58;
+}
+* { box-sizing: border-box; min-width: 0 }
+html, body { margin: 0; height: 100% }
+body { background: var(--bg); color: var(--ink); font: 16px/1.55 var(--text); overflow-x: clip; -webkit-font-smoothing: antialiased }
+h1, h2, h3 { font-family: var(--display); line-height: 1.05; letter-spacing: -.02em; margin: 0; text-wrap: balance }
+h1 { font-size: clamp(30px, 4.4vw, 46px); font-weight: 800 }
+h2 { font-size: 22px; font-weight: 700 }
+h3 { font-size: 17px; font-weight: 700; letter-spacing: -.01em }
+p { margin: 0 }
+.muted { color: var(--muted) }
+.small { font-size: 14px }
+.num { font-family: var(--display); font-variant-numeric: tabular-nums; white-space: nowrap }
+button, input, select, textarea { font: inherit; color: inherit }
+:focus-visible { outline: 3px solid var(--signal); outline-offset: 2px; border-radius: 6px }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important } }
+
+/* app bar */
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding: 12px max(4vw, 16px); border-bottom: 1px solid var(--line); background: var(--bg); position: sticky; top: 0; z-index: 5 }
+.logo { display: flex; align-items: center; gap: 10px; font-family: var(--display); font-weight: 800; font-size: 21px; letter-spacing: -.02em; text-decoration: none; color: var(--ink) }
+.logo svg { flex: none }
+.seg { display: inline-flex; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 3px }
+.seg button { border: 0; background: none; border-radius: 999px; padding: 8px 16px; min-height: 40px; cursor: pointer; font-weight: 600; font-size: 15px; color: var(--muted) }
+.seg button[aria-pressed=true] { background: var(--ink); color: var(--bg) }
+.tabs { display: flex; gap: 4px; margin-left: auto; flex-wrap: wrap }
+.tabs a { text-decoration: none; color: var(--muted); font-weight: 600; padding: 9px 12px; border-radius: 10px; font-size: 15px }
+.tabs a[aria-current=page] { color: var(--ink); background: var(--surface) }
+
+/* layout */
+.page { padding: clamp(20px, 3.5vw, 48px) max(4vw, 16px); max-width: 1240px; margin: 0 auto }
+.split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(20px, 3vw, 44px); align-items: start }
+@media (max-width: 860px) { .split { grid-template-columns: minmax(0, 1fr) } }
+.stack { display: grid; gap: 16px }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center }
+.between { justify-content: space-between }
+
+/* buttons & inputs */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 10px 18px; border-radius: 12px; border: 1px solid var(--line); background: var(--raise); font-weight: 650; cursor: pointer; text-decoration: none; color: var(--ink) }
+.btn:hover { border-color: var(--muted) }
+.btn.primary { background: var(--signal); border-color: var(--signal); color: var(--signal-ink) }
+.btn.primary:hover { filter: brightness(1.06) }
+.btn.dark { background: var(--ink); color: var(--bg); border-color: var(--ink) }
+.btn.ghost { background: none }
+.btn.sm { min-height: 38px; padding: 6px 12px; font-size: 14px; border-radius: 10px }
+label.f { display: grid; gap: 6px; font-weight: 600; font-size: 14px }
+input[type=text], input[type=number], input[type=tel], select, textarea { font-size: 16px; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--raise); width: 100%; min-height: 46px }
+textarea { min-height: 84px; resize: vertical }
+input[type=range] { width: 100%; accent-color: var(--signal); height: 32px }
+.chips { display: flex; flex-wrap: wrap; gap: 6px }
+.chip { border: 1px solid var(--line); background: var(--raise); border-radius: 999px; padding: 6px 12px; font-size: 14px; font-weight: 600; cursor: pointer; min-height: 36px }
+.chip[aria-pressed=true] { background: var(--ink); color: var(--bg); border-color: var(--ink) }
+.tag { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 3px 10px; font-size: 13px; font-weight: 700; background: color-mix(in srgb, var(--ink) 8%, transparent) }
+
+/* status language */
+.lv-clear { --lv: var(--clear) }
+.lv-watch { --lv: var(--watch) }
+.lv-critical { --lv: var(--critical) }
+.dot { width: 12px; height: 12px; border-radius: 50%; background: var(--lv); flex: none }
+.lvtag { background: color-mix(in srgb, var(--lv) 16%, transparent); color: var(--lv) }
+.note { font-size: 13px; color: var(--muted) }
+.app { min-height: 100%; background: var(--bg); color: var(--ink) }
